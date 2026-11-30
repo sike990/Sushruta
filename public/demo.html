@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sushruta — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind:wght@400;500;600&display=swap">
+  <style>
+    /* Auto-play demo for the video: intro (/demo) and closing (/demo?part=close).
+       Timings here match video/sushruta-video.srt. Record the browser window full-screen. */
+    :root {
+      --bg: #F7F9F8; --bg-alt: #EDF4F0; --surface: #FFFFFF; --ink: #15241E; --body: #46564F;
+      --muted: #6A7A73; --line: #D6E2DC; --accent: #0B7A5C; --accent-soft: #DDF0E7; --warm: #9A5B00; --warm-soft: #FDF1DC;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Hind', Arial, sans-serif; overflow: hidden; }
+    .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6vh 8vw; gap: 3.2vh;
+      opacity: 0; transform: translateY(16px); transition: opacity 700ms ease, transform 700ms ease; pointer-events: none; }
+    .scene { background: var(--bg); }
+    .scene.on { opacity: 1; transform: none; z-index: 1; }
+    .scene.alt { background: var(--bg-alt); }
+    .scene.green { background: var(--accent); color: #F4FBF8; }
+    .eyebrow { font-family: 'Poppins', Arial, sans-serif; font-weight: 600; font-size: clamp(14px, 1.4vw, 26px); text-transform: uppercase; color: var(--accent); margin: 0; }
+    .green .eyebrow { color: #CFEADF; }
+    h1 { font-family: 'Poppins', Arial, sans-serif; font-size: clamp(56px, 8vw, 150px); line-height: 1; margin: 0; }
+    h2 { font-family: 'Poppins', Arial, sans-serif; font-size: clamp(32px, 3.6vw, 68px); line-height: 1.12; margin: 0; max-width: 24ch; }
+    .lead { font-size: clamp(20px, 2.1vw, 40px); color: var(--body); margin: 0; max-width: 46ch; line-height: 1.35; }
+    .green .lead, .green h2 { color: #F4FBF8; }
+    .row { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 2vw; }
+    .card { background: var(--surface); border: 2px solid var(--line); border-radius: 22px; padding: 2.6vh 1.8vw; display: flex; flex-direction: column; gap: 1vh;
+      opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 600ms ease; }
+    .card.in { opacity: 1; transform: none; }
+    .card.warm { background: var(--warm-soft); border-color: var(--warm-soft); }
+    .num { font-family: 'Poppins', Arial, sans-serif; font-weight: 700; font-size: clamp(40px, 5vw, 96px); color: var(--accent); line-height: 1; margin: 0; }
+    .label { font-size: clamp(16px, 1.5vw, 28px); color: var(--body); margin: 0; line-height: 1.35; }
+    .src { font-size: clamp(12px, 1vw, 18px); color: var(--muted); margin: 0; }
+    .step { font-family: 'Poppins', Arial, sans-serif; font-weight: 700; font-size: clamp(14px, 1.2vw, 22px); color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 14px; align-self: flex-start; }
+    .card h3 { font-family: 'Poppins', Arial, sans-serif; font-size: clamp(20px, 1.9vw, 36px); margin: 0; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 1vw; }
+    .pill { font-size: clamp(16px, 1.6vw, 30px); padding: 8px 22px; border-radius: 999px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.5); }
+
+    /* Tour: the real app in a browser-like frame */
+    .tour { padding: 4vh 6vw; gap: 2vh; }
+    .frame { flex: 1; min-height: 0; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(21,36,30,.12); }
+    .bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #EEF2F0; border-bottom: 2px solid var(--line); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #CBD5D0; }
+    .url { flex: 1; margin-left: 10px; background: var(--surface); border-radius: 999px; padding: 4px 16px; font-size: clamp(12px, 1vw, 18px); color: var(--muted); }
+    .frame iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+    .chapter { display: flex; align-items: baseline; gap: 1.2vw; }
+    .chapter b { font-family: 'Poppins', Arial, sans-serif; font-size: clamp(22px, 2.2vw, 42px); }
+    .chapter span { font-size: clamp(16px, 1.5vw, 28px); color: var(--body); }
+
+    .start[hidden] { display: none; }
+    .start { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 10; }
+    .start button { font: 600 22px 'Poppins', Arial, sans-serif; color: #fff; background: var(--accent); border: 0; border-radius: 999px; padding: 18px 36px; cursor: pointer; }
+    .start p { color: var(--muted); text-align: center; margin-top: 16px; font-size: 18px; }
+    .timer { position: fixed; right: 14px; bottom: 10px; font: 500 13px monospace; color: var(--muted); opacity: .0; }
+    body.debug .timer { opacity: .8; }
+    @media (prefers-reduced-motion: reduce) { .scene, .card { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+
+    <!-- INTRO ------------------------------------------------------------ -->
+    <section class="scene" data-part="intro" id="s-title">
+      <p class="eyebrow">Wispr Hackathon · Voice-first India</p>
+      <h1>Sushruta</h1>
+      <p class="lead">A voice-first assistant that turns OPD waiting time into history-taking.</p>
+    </section>
+
+    <section class="scene alt" data-part="intro" id="s-problem">
+      <p class="eyebrow">The problem</p>
+      <h2>Patients wait for hours, then get about two minutes with the doctor.</h2>
+      <div class="row" style="--n:3">
+        <div class="card"><p class="num">2 min</p><p class="label">Average primary-care consultation in India</p><p class="src">BMJ Open, 2017</p></div>
+        <div class="card"><p class="num">99 min</p><p class="label">Average wait for a 6.5-minute consultation</p><p class="src">Kolkata OPD study, 2024</p></div>
+        <div class="card warm"><p class="label" style="color:#15241E"><b>What gets missed:</b> a cough treated with paracetamol turned out to be tuberculosis. Nobody asked how long it had lasted.</p></div>
+      </div>
+    </section>
+
+    <section class="scene" data-part="intro" id="s-solution">
+      <p class="eyebrow">The solution</p>
+      <h2>Take the history by voice, while the patient waits.</h2>
+      <div class="row" style="--n:4">
+        <div class="card"><span class="step">1</span><h3>Patient speaks</h3><p class="label">In their own language</p></div>
+        <div class="card"><span class="step">2</span><h3>Sushruta asks</h3><p class="label">One spoken question at a time</p></div>
+        <div class="card"><span class="step">3</span><h3>Doctor reads</h3><p class="label">One screen, via a QR code</p></div>
+        <div class="card"><span class="step">4</span><h3>Patient hears</h3><p class="label">The prescription, read aloud</p></div>
+      </div>
+    </section>
+
+    <section class="scene tour" data-part="intro" id="s-tour">
+      <div class="chapter"><b id="tourTitle">Home</b><span id="tourText">Two doors: patient and doctor</span></div>
+      <div class="frame">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url" id="tourUrl">localhost:3000</span></div>
+        <iframe id="tourFrame" title="Sushruta app" src="about:blank"></iframe>
+      </div>
+    </section>
+
+    <section class="scene green" data-part="intro" id="s-live">
+      <p class="eyebrow">Live example</p>
+      <h2>A patient with a cough, in a Hindi-speaking OPD.</h2>
+      <p class="lead">Patient on the left. Doctor on the right.</p>
+    </section>
+
+    <!-- CLOSE ------------------------------------------------------------ -->
+    <section class="scene green" data-part="close" id="s-close">
+      <p class="eyebrow">Sushruta</p>
+      <h2>The waiting room becomes the first part of the consultation.</h2>
+      <div class="pill-row">
+        <span class="pill">Never diagnoses</span>
+        <span class="pill">Runs without API keys</span>
+        <span class="pill">5 Indian languages</span>
+        <span class="pill">Natural voices by Sarvam</span>
+      </div>
+      <p class="lead">github.com/sike990/Sushruta</p>
+    </section>
+  </div>
+
+  <div class="start" id="start">
+    <div>
+      <button id="go">▶ Start</button>
+      <p id="startNote">Starts the intro (48 s). Press F11 / ⌃⌘F for full screen first.</p>
+    </div>
+  </div>
+  <div class="timer" id="timer"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const part = params.get('part') === 'close' ? 'close' : 'intro';
+    if (params.has('debug')) document.body.classList.add('debug');
+    const $ = (id) => document.getElementById(id);
+
+    // [seconds, action]. Keep in sync with video/sushruta-video.srt.
+    const INTRO = [
+      [0, () => show('s-title')],
+      [6, () => show('s-problem')],
+      [7, () => cards('s-problem', 1100)],
+      [19, () => show('s-solution')],
+      [19.6, () => cards('s-solution', 700)],
+      [27, () => { show('s-tour'); tour('/', 'Home', 'Two doors: patient and doctor'); }],
+      [31, () => tour('/patient?fresh', 'Patient', 'Pick a language, or continue with a Sushruta ID')],
+      [36, () => tour('/doctor?id=SUS-1001', 'Doctor', 'Urgent-first queue and a one-screen profile')],
+      [40.5, () => scrollFrame(520)],
+      [43, () => scrollFrame(0)],
+      [45, () => show('s-live')],
+      [48, () => done()],
+    ];
+    const CLOSE = [
+      [0, () => show('s-close')],
+      [15, () => done()],
+    ];
+
+    function show(id) {
+      document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('on', s.id === id));
+    }
+    function cards(sceneId, every) {
+      $(sceneId).querySelectorAll('.card').forEach((c, i) => setTimeout(() => c.classList.add('in'), i * every));
+    }
+    function tour(path, title, text) {
+      $('tourFrame').src = path;
+      $('tourUrl').textContent = `localhost:3000${path}`;
+      $('tourTitle').textContent = title;
+      $('tourText').textContent = text;
+    }
+    function scrollFrame(y) {
+      try { $('tourFrame').contentWindow.scrollTo({ top: y, behavior: 'smooth' }); $('tourFrame').contentDocument.querySelector('.main')?.scrollTo({ top: y, behavior: 'smooth' }); } catch { /* cross-origin: ignore */ }
+    }
+    function done() { $('timer').textContent += ' · end'; }
+
+    function run(timeline) {
+      $('start').hidden = true;
+      const t0 = performance.now();
+      for (const [at, fn] of timeline) setTimeout(fn, at * 1000);
+      const tick = () => { $('timer').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; requestAnimationFrame(tick); };
+      tick();
+    }
+
+    if (part === 'close') $('startNote').textContent = 'Starts the closing card (15 s).';
+    // The intro's real-app tour loads pages from this server; prefetch them so they appear instantly.
+    ['/', '/patient', '/doctor'].forEach((p) => fetch(p).catch(() => {}));
+    $('go').onclick = () => run(part === 'close' ? CLOSE : INTRO);
+    document.addEventListener('keydown', (e) => { if (e.key === ' ' && !$('start').hidden) { e.preventDefault(); $('go').click(); } });
+    if (params.has('autostart')) run(part === 'close' ? CLOSE : INTRO);
+  </script>
+</body>
+</html>

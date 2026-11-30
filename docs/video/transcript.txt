@@ -1,0 +1,37 @@
+This is Sushruta, a voice-first assistant for India's hospital OPDs.
+In a busy Indian OPD, patients wait for hours, then get about two minutes with the doctor.
+With so little time, history gets missed. My own cough was treated with paracetamol. It turned out to be tuberculosis.
+Sushruta uses the waiting time. The patient speaks in their own language, answers short spoken questions, and the doctor gets the full history on one screen.
+Here is the app: one door for patients, one for doctors.
+Patients pick one of five Indian languages, or continue with their lifelong Sushruta ID.
+Doctors see an urgent-first queue and a one-screen profile: complaint, duration, symptoms, history and screening notes.
+Let's see it live, with a patient who has a cough.
+नमस्ते, मैं सुश्रुत हूँ। आपको क्या तकलीफ़ है?
+तीन हफ्ते से खांसी है।
+क्या आपने 3 हफ्ते कहा?
+हाँ।
+क्या शाम या रात को बुखार आता है?
+हाँ, शाम को बुखार आता है।
+क्या हाल में वज़न कम हुआ है?
+हाँ, थोड़ा कम हुआ है।
+क्या खांसी में खून आता है?
+नहीं।
+क्या आपको पहले से कोई बीमारी है, जैसे शुगर, बीपी, टीबी या दमा?
+शुगर है।
+क्या आप अभी कोई दवा ले रहे हैं? हो तो नाम बताइए।
+कोई नहीं।
+क्या किसी दवा से आपको एलर्जी है?
+नहीं।
+आपकी उम्र कितनी है?
+45 साल।
+क्या आपने 45 साल कहा?
+हाँ।
+मैंने समझा: खांसी, 3 हफ्ते से। साथ में: शाम को बुखार, वज़न कम होना। उम्र 45 साल। क्या यह सही है?
+हाँ।
+धन्यवाद। यह कोड डॉक्टर को दिखाइए।
+The doctor opens the patient from the queue: cough for three weeks, evening fever, weight loss, no blood, diabetes, and a screening note for a sputum test.
+Azithromycin 500 once daily after food for 3 days. Next, Paracetamol 650 twice daily after food for 5 days.
+The dictation becomes a table. The doctor checks it and sends it.
+आपकी दवा की पर्ची आ गई है। Azithromycin 500, दिन में एक बार, खाने के बाद, 3 दिन तक। Paracetamol 650, दिन में दो बार, खाने के बाद, 5 दिन तक।
+Sushruta never diagnoses. It runs without any API keys, speaks five Indian languages, and uses Sarvam for natural voices.
+The waiting room becomes the first part of the consultation. The code is on GitHub at sike990/Sushruta.

@@ -5,7 +5,8 @@
   "main": "server/index.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "demo:reset": "node -e \"require('node:fs').rmSync('data/db.json',{force:true});console.log('Demo data cleared. Start the app again to re-seed SUS-1001 and SUS-1002.')\""
   },
   "keywords": [],
   "author": "",

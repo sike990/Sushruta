@@ -159,6 +159,15 @@ app.get('/api/visits/:id', (req, res) => {
   });
 });
 
+// Demo helper for recording: clears all visits and re-seeds, keeping cached voice audio.
+// Only accepted from this machine.
+app.post('/api/demo/reset', (req, res) => {
+  const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+  if (!local) return bad(res, 403, 'Only available on the machine running Sushruta');
+  store.reset();
+  res.json({ ok: true, patients: ['SUS-1001', 'SUS-1002'] });
+});
+
 app.use('/api', (_req, res) => bad(res, 404, 'Not found'));
 
 store.load();

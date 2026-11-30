@@ -20,6 +20,12 @@ export function load() {
   if (!Object.keys(db.patients).length) seed();
 }
 
+/** Demo helper: forget every visit and re-create the two demo patients. */
+export function reset() {
+  db = { patients: {}, visits: {} };
+  seed();
+}
+
 export function save() {
   fs.writeFileSync(FILE, JSON.stringify(db, null, 2));
 }

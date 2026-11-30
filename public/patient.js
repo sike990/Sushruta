@@ -54,7 +54,10 @@ async function init() {
 
   // Resume a finished intake after a refresh, so the QR code and prescription stay reachable.
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('sushruta.visit') || 'null'); } catch { saved = null; }
+  // ?fresh (used by the demo tour) always shows the language screen.
+  if (!new URLSearchParams(location.search).has('fresh')) {
+    try { saved = JSON.parse(localStorage.getItem('sushruta.visit') || 'null'); } catch { saved = null; }
+  }
   if (saved?.visitId) {
     Object.assign(s, saved);
     const v = await fetch(`/api/visits/${s.visitId}`).then((r) => (r.ok ? r.json() : null));
