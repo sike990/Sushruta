@@ -1,10 +1,10 @@
 // Rule-based intake engine: a slot-filling state machine that asks one question at a time.
-// It never diagnoses: it can only ask questions from the fixed bank in i18n.js.
+// It never diagnoses: it can only ask questions from the fixed bank in server/templates/.
 import {
   detectCategories, detectRedFlags, parseYesNo, parseDuration, parseAge,
   parseSeverity, detectConditions, isNone,
 } from './lexicon.js';
-import { t, pick, options, formatDuration, PLANS, RELATED, COMPLAINT_LABELS, AGE_UNIT } from './i18n.js';
+import { t, options, formatDuration, PLANS, RED_FLAG_ON_YES, complaintLabel, symptomQuestion, symptomLabel, ageUnit } from './i18n.js';
 
 const LOW_CONFIDENCE = 0.4;
 const MAX_NOISE_RETRIES = 2;
@@ -45,8 +45,8 @@ function ask(state, simple = false) {
   if (step === 'past' || step === 'meds' || step === 'allergy') {
     return { text: t(step, lang), kind: 'question', options: options(['no', 'dontknow'], lang) };
   }
-  const rel = RELATED[step.slice(4)];
-  const text = simple ? `${t('retry_yesno', lang)} ${pick(rel.q, lang)}` : pick(rel.q, lang);
+  const q = symptomQuestion(step.slice(4), lang);
+  const text = simple ? `${t('retry_yesno', lang)} ${q}` : q;
   return { text, kind: 'question', options: options(['yes', 'no', 'dontknow'], lang) };
 }
 
@@ -54,17 +54,17 @@ function confirmReply(state) {
   const { lang, pending } = state;
   const x = pending.slot === 'duration'
     ? formatDuration(pending.value, lang)
-    : `${pending.value} ${pick(AGE_UNIT, lang)}`;
+    : `${pending.value} ${ageUnit(lang)}`;
   return { text: t('confirm', lang, { x }), kind: 'confirm', options: options(['yes', 'no'], lang) };
 }
 
 export function summaryText(state) {
   const { lang, slots } = state;
-  const positives = Object.entries(slots.related).filter(([, v]) => v === true).map(([id]) => pick(RELATED[id].label, lang));
-  const extra = slots.categories.slice(1).map((c) => pick(COMPLAINT_LABELS[c], lang));
+  const positives = Object.entries(slots.related).filter(([, v]) => v === true).map(([id]) => symptomLabel(id, lang));
+  const extra = slots.categories.slice(1).map((c) => complaintLabel(c, lang));
   const also = [...extra, ...positives];
   return t('summary', lang, {
-    complaint: pick(COMPLAINT_LABELS[slots.category], lang),
+    complaint: complaintLabel(slots.category, lang),
     duration: slots.duration ? formatDuration(slots.duration, lang) : '?',
     also: also.length ? t('summary_also', lang, { x: also.join(', ') }) : '',
     age: slots.age ? t('summary_age', lang, { x: String(slots.age) }) : '',
@@ -238,7 +238,7 @@ export function answer(state, text, confidence) {
       return next(state);
     }
     slots.related[id] = yn === 'yes' ? true : yn === 'no' ? false : null;
-    if (yn === 'yes' && RELATED[id].redFlagYes) return urgent(state, [RELATED[id].redFlagYes]);
+    if (yn === 'yes' && RED_FLAG_ON_YES[id]) return urgent(state, [RED_FLAG_ON_YES[id]]);
     return next(state);
   }
   return next(state);

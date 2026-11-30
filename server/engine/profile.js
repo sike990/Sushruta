@@ -2,7 +2,7 @@
 // Values are stored as ids and rendered per display language, so the doctor can switch
 // between English and Hindi without re-running the intake.
 import { RED_FLAG_LABELS } from './lexicon.js';
-import { COMPLAINT_LABELS, RELATED, formatDuration, pick } from './i18n.js';
+import { complaintLabel, symptomLabel, formatDuration } from './i18n.js';
 
 const SUGGESTED = {
   cough: ['Contact with anyone who has TB?', 'Night sweats?', 'Smoking history?', 'Sputum colour?'],
@@ -57,15 +57,14 @@ export function buildProfile(state) {
 
 /** Render a stored profile for display in `lang` ('en' or 'hi'). */
 export function renderProfile(p, lang = 'en') {
-  const L = (map) => pick(map, lang);
-  const yes = Object.entries(p.related ?? {}).filter(([, v]) => v === true).map(([id]) => L(RELATED[id].label));
-  const no = Object.entries(p.related ?? {}).filter(([, v]) => v === false).map(([id]) => L(RELATED[id].label));
+  const yes = Object.entries(p.related ?? {}).filter(([, v]) => v === true).map(([id]) => symptomLabel(id, lang));
+  const no = Object.entries(p.related ?? {}).filter(([, v]) => v === false).map(([id]) => symptomLabel(id, lang));
   return {
     label: lang === 'hi' ? 'मरीज़ द्वारा बताया गया इतिहास' : p.label,
-    chiefComplaint: (p.categories ?? []).map((c) => L(COMPLAINT_LABELS[c])).join(' + ') || p.complaintText || '—',
+    chiefComplaint: (p.categories ?? []).map((c) => complaintLabel(c, lang)).join(' + ') || p.complaintText || '—',
     patientWords: p.complaintText,
     duration: p.duration ? formatDuration(p.duration, lang) : (p.durationText ?? '—'),
-    severity: p.severity ? (SEVERITY_LABELS[p.severity] ? L(SEVERITY_LABELS[p.severity]) : p.severity) : '—',
+    severity: p.severity ? (SEVERITY_LABELS[p.severity]?.[lang] ?? SEVERITY_LABELS[p.severity]?.en ?? p.severity) : '—',
     symptomsPresent: yes,
     symptomsAbsent: no,
     pastIllness: p.past ? (p.past.conditions?.length ? `${p.past.conditions.join(', ')} (“${p.past.text}”)` : p.past.text) : '—',

@@ -1,3 +1,5 @@
+import { rxText, rxNumberWord, TEMPLATES } from './i18n.js';
+
 // Parses a doctor's dictated prescription into structured rows and renders it back
 // to the patient in their own language.
 export const KNOWN_MEDICINES = [
@@ -105,27 +107,20 @@ export function parsePrescription(text) {
 }
 
 // ---------------------------------------------------------------- patient rendering
-const R = {
-  times: {
-    hi: (n) => `दिन में ${['', 'एक', 'दो', 'तीन', 'चार'][n] ?? n} बार`,
-    en: (n) => (n === 1 ? 'once a day' : n === 2 ? 'twice a day' : `${n} times a day`),
-    ta: (n) => `ஒரு நாளைக்கு ${n} முறை`,
-    bn: (n) => `দিনে ${n} বার`,
-    mr: (n) => `दिवसातून ${n} वेळा`,
-  },
-  sos: { hi: 'ज़रूरत पड़ने पर ही', en: 'only when needed', ta: 'தேவைப்படும்போது மட்டும்', bn: 'শুধু প্রয়োজনে', mr: 'गरज असेल तेव्हाच' },
-  after_food: { hi: 'खाने के बाद', en: 'after food', ta: 'சாப்பிட்ட பிறகு', bn: 'খাওয়ার পরে', mr: 'जेवणानंतर' },
-  before_food: { hi: 'खाने से पहले', en: 'before food', ta: 'சாப்பிடுவதற்கு முன்', bn: 'খাওয়ার আগে', mr: 'जेवणापूर्वी' },
-  days: { hi: (d) => `${d} दिन तक`, en: (d) => `for ${d} days`, ta: (d) => `${d} நாட்கள்`, bn: (d) => `${d} দিন`, mr: (d) => `${d} दिवस` },
-};
+// Wording comes from the "prescription" section of server/templates/<lang>.json.
+function timesText(n, lang) {
+  // A language may give special wording for a count, e.g. English "twice a day" for 2.
+  const special = TEMPLATES[lang]?.prescription?.[`times_${n}`];
+  if (special) return special;
+  return rxText('times', lang, { n: rxNumberWord(n, lang) });
+}
 
 export function renderItem(item, lang) {
-  const L = (k) => R[k][lang] ?? R[k].en;
   const parts = [`${item.medicine}${item.dose ? ` ${item.dose}` : ''}`];
-  if (item.sos) parts.push(L('sos'));
-  else if (item.frequency) parts.push(L('times')(item.frequency));
-  if (item.timing !== 'any') parts.push(L(item.timing));
-  if (item.days) parts.push(L('days')(item.days));
+  if (item.sos) parts.push(rxText('sos', lang));
+  else if (item.frequency) parts.push(timesText(item.frequency, lang));
+  if (item.timing !== 'any') parts.push(rxText(item.timing, lang));
+  if (item.days) parts.push(rxText('days', lang, { d: item.days }));
   return parts.join(', ');
 }
 
