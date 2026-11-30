@@ -1,0 +1,84 @@
+/* Sushruta deck: light, clinical, text-first. Poppins (headings) + Hind (text); both carry Devanagari. */
+:root {
+  --bg: #F7F9F8;
+  --bg-alt: #EDF4F0;
+  --surface: #FFFFFF;
+  --ink: #15241E;
+  --body: #46564F;
+  --muted: #6A7A73;
+  --line: #D6E2DC;
+  --accent: #0B7A5C;
+  --accent-soft: #DDF0E7;
+  --warm: #9A5B00;
+  --warm-soft: #FDF1DC;
+  --red: #B3261E;
+  --red-soft: #FBE8E6;
+}
+
+body { font-family: 'Hind', Arial, sans-serif; color: var(--ink); }
+
+section {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Hind', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.4;
+  padding: 128px 128px 160px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+section.alt { background: var(--bg-alt); }
+section.statement { background: var(--accent); color: #F4FBF8; justify-content: center; }
+
+.eyebrow { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 { font-family: 'Poppins', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.05; margin: 0; color: var(--ink); }
+h2 { font-family: 'Poppins', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.12; margin: 0; color: var(--ink); }
+h3 { font-family: 'Poppins', Arial, sans-serif; font-size: 36px; font-weight: 600; line-height: 1.2; margin: 0; color: var(--ink); }
+.lead { font-size: 40px; line-height: 1.35; color: var(--body); margin: 0; }
+.text { font-size: 32px; line-height: 1.4; color: var(--body); margin: 0; }
+.small { font-size: 24px; line-height: 1.4; color: var(--muted); margin: 0; }
+
+.row { display: flex; gap: 32px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: 32px 36px; display: flex; flex-direction: column; gap: 12px; }
+.card.green { background: var(--accent-soft); border-color: var(--accent-soft); }
+.card.warm { background: var(--warm-soft); border-color: var(--warm-soft); }
+.card.red { background: var(--red-soft); border-color: var(--red-soft); }
+.card .body { font-size: 28px; line-height: 1.4; color: var(--body); margin: 0; }
+.card .tag { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; color: var(--accent); margin: 0; }
+.card.warm .tag { color: var(--warm); }
+.card.red .tag { color: var(--red); }
+
+.num { font-family: 'Poppins', Arial, sans-serif; font-size: 88px; font-weight: 700; line-height: 1; color: var(--accent); margin: 0; }
+.num-label { font-size: 28px; line-height: 1.35; color: var(--body); margin: 0; }
+.src { font-size: 24px; color: var(--muted); margin: 0; }
+
+.step { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 700; color: var(--surface); background: var(--accent); border-radius: 999px; padding: 4px 18px; align-self: flex-start; margin: 0; }
+
+.quote { font-size: 32px; line-height: 1.45; color: var(--ink); margin: 0; }
+.who { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; color: var(--muted); margin: 0; }
+.who.sus { color: var(--accent); }
+
+.bullets { margin: 0; padding-left: 40px; font-size: 30px; line-height: 1.45; color: var(--body); }
+.bullets li { margin: 0 0 10px; }
+
+table.t { width: 100%; font-size: 26px; color: var(--body); }
+table.t th { text-align: left; color: var(--ink); font-weight: 600; }
+table.t th, table.t td { padding: 10px 16px; border-bottom: 2px solid var(--line); vertical-align: top; }
+table.t { border-collapse: collapse; background: var(--surface); border-radius: 16px; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }
+.foot p { margin: 0; font-size: 24px; }
+section.statement .foot { color: #CFEADF; }
+section.statement h2, section.statement .lead { color: #F4FBF8; }
+section.statement .eyebrow { color: #CFEADF; }
+
+/* Arrival motion: plain rule is the finished look. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.card, .stat { animation: rise 500ms ease-out both; }
+.d1 { animation-delay: 80ms; } .d2 { animation-delay: 160ms; } .d3 { animation-delay: 240ms; } .d4 { animation-delay: 320ms; }

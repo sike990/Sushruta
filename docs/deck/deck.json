@@ -1,0 +1,19 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-11-30T17:30:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Sushruta Pitch Deck",
+  "cover": "cover",
+  "order": ["cover", "problem", "solution", "flow", "voice", "users", "depends", "launch", "measure", "risks", "built", "close"],
+  "sections": {
+    "s1": { "description": "Problem and solution: who has the problem and how Sushruta solves it", "start": "cover" },
+    "s2": { "description": "Who it is for and how many people", "start": "users" },
+    "s3": { "description": "What it depends on and what happens if a service fails or gets costly", "start": "depends" },
+    "s4": { "description": "Launch plan, how we measure success, risks and what is already built", "start": "launch" }
+  },
+  "faces": {
+    "poppins": { "family": "Poppins", "href": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind:wght@400;500;600&display=swap" },
+    "hind": { "family": "Hind", "href": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind:wght@400;500;600&display=swap" }
+  }
+}

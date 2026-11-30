@@ -1,0 +1,279 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sushruta — Pitch Deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind:wght@400;500;600&display=swap">
+<style>/* Sushruta deck: light, clinical, text-first. Poppins (headings) + Hind (text); both carry Devanagari. */
+:root {
+  --bg: #F7F9F8;
+  --bg-alt: #EDF4F0;
+  --surface: #FFFFFF;
+  --ink: #15241E;
+  --body: #46564F;
+  --muted: #6A7A73;
+  --line: #D6E2DC;
+  --accent: #0B7A5C;
+  --accent-soft: #DDF0E7;
+  --warm: #9A5B00;
+  --warm-soft: #FDF1DC;
+  --red: #B3261E;
+  --red-soft: #FBE8E6;
+}
+
+body { font-family: 'Hind', Arial, sans-serif; color: var(--ink); }
+
+section {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Hind', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.4;
+  padding: 128px 128px 160px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+section.alt { background: var(--bg-alt); }
+section.statement { background: var(--accent); color: #F4FBF8; justify-content: center; }
+
+.eyebrow { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 { font-family: 'Poppins', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.05; margin: 0; color: var(--ink); }
+h2 { font-family: 'Poppins', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.12; margin: 0; color: var(--ink); }
+h3 { font-family: 'Poppins', Arial, sans-serif; font-size: 36px; font-weight: 600; line-height: 1.2; margin: 0; color: var(--ink); }
+.lead { font-size: 40px; line-height: 1.35; color: var(--body); margin: 0; }
+.text { font-size: 32px; line-height: 1.4; color: var(--body); margin: 0; }
+.small { font-size: 24px; line-height: 1.4; color: var(--muted); margin: 0; }
+
+.row { display: flex; gap: 32px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: 32px 36px; display: flex; flex-direction: column; gap: 12px; }
+.card.green { background: var(--accent-soft); border-color: var(--accent-soft); }
+.card.warm { background: var(--warm-soft); border-color: var(--warm-soft); }
+.card.red { background: var(--red-soft); border-color: var(--red-soft); }
+.card .body { font-size: 28px; line-height: 1.4; color: var(--body); margin: 0; }
+.card .tag { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; color: var(--accent); margin: 0; }
+.card.warm .tag { color: var(--warm); }
+.card.red .tag { color: var(--red); }
+
+.num { font-family: 'Poppins', Arial, sans-serif; font-size: 88px; font-weight: 700; line-height: 1; color: var(--accent); margin: 0; }
+.num-label { font-size: 28px; line-height: 1.35; color: var(--body); margin: 0; }
+.src { font-size: 24px; color: var(--muted); margin: 0; }
+
+.step { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 700; color: var(--surface); background: var(--accent); border-radius: 999px; padding: 4px 18px; align-self: flex-start; margin: 0; }
+
+.quote { font-size: 32px; line-height: 1.45; color: var(--ink); margin: 0; }
+.who { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 600; color: var(--muted); margin: 0; }
+.who.sus { color: var(--accent); }
+
+.bullets { margin: 0; padding-left: 40px; font-size: 30px; line-height: 1.45; color: var(--body); }
+.bullets li { margin: 0 0 10px; }
+
+table.t { width: 100%; font-size: 26px; color: var(--body); }
+table.t th { text-align: left; color: var(--ink); font-weight: 600; }
+table.t th, table.t td { padding: 10px 16px; border-bottom: 2px solid var(--line); vertical-align: top; }
+table.t { border-collapse: collapse; background: var(--surface); border-radius: 16px; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }
+.foot p { margin: 0; font-size: 24px; }
+section.statement .foot { color: #CFEADF; }
+section.statement h2, section.statement .lead { color: #F4FBF8; }
+section.statement .eyebrow { color: #CFEADF; }
+
+/* Arrival motion: plain rule is the finished look. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.card, .stat { animation: rise 500ms ease-out both; }
+.d1 { animation-delay: 80ms; } .d2 { animation-delay: 160ms; } .d3 { animation-delay: 240ms; } .d4 { animation-delay: 320ms; }
+
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; background: #fff; }
+section { width: 1920px; height: 1080px; position: relative; overflow: hidden; break-after: page; page-break-after: always; }
+section aside { display: none; }
+* { animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+</style></head><body>
+<section id="cover" style="justify-content:center">
+<p class="eyebrow">Wispr Hackathon · Round 2 · Voice-first India</p>
+<h1>Sushruta</h1>
+<p class="lead" style="max-width:1400px">A voice-first assistant that turns OPD waiting time into history-taking. Patients speak in their own language while they wait; the doctor gets the full history on one screen.</p>
+<div class="row" style="gap:20px; flex-wrap:wrap">
+<p class="card green" style="font-size:28px; padding:14px 24px; margin:0">5 languages: Hindi, English, Tamil, Bengali, Marathi</p>
+<p class="card" style="font-size:28px; padding:14px 24px; margin:0">Never diagnoses</p>
+<p class="card" style="font-size:28px; padding:14px 24px; margin:0">Runs without API keys</p>
+</div>
+<div class="foot"><p>github.com/sike990/Sushruta</p><p>01</p></div>
+<aside>Sushruta is named after the ancient Indian physician. One line: patients talk while they wait, doctors read a one-screen history, and the prescription comes back to the patient in their own language, read aloud.</aside>
+</section>
+
+<section id="problem">
+<p class="eyebrow">The problem</p>
+<h2>Indian OPD patients wait for hours, then get about two minutes with the doctor.</h2>
+<div class="grid3">
+<div class="card stat d1"><p class="num">2 min</p><p class="num-label">Average primary-care consultation in India</p><p class="src">BMJ Open, 2017 (67-country review)</p></div>
+<div class="card stat d2"><p class="num">99 min</p><p class="num-label">Average wait for a 6.5-minute consultation at a tertiary OPD</p><p class="src">Kolkata study, IJCMPH 2024</p></div>
+<div class="card stat d3"><p class="num">1 : 1,511</p><p class="num-label">Allopathic doctors to people, by the NMC’s own estimate</p><p class="src">About 1 : 1,200 at 80% availability; Parliament answers 2021–24</p></div>
+</div>
+<div class="card warm d4"><p class="tag">What gets missed</p><p class="body">With no time for a full history, doctors guess from the most common pattern. My cough at a government OPD got a few questions and paracetamol. It was tuberculosis; nobody asked how long it had lasted.</p></div>
+<div class="foot"><p>Problem and solution</p><p>02</p></div>
+<aside>Lead with the two numbers: hours of waiting, two minutes of consultation. Then the personal TB story: the first screening question, cough duration, was never asked.</aside>
+</section>
+
+<section id="solution" class="alt">
+<p class="eyebrow">The solution</p>
+<h2>Sushruta uses the waiting time to take the history by voice.</h2>
+<div class="grid4">
+<div class="card d1"><p class="step">1</p><h3>Patient speaks</h3><p class="body">In the queue, in their own language. No typing or reading needed.</p></div>
+<div class="card d2"><p class="step">2</p><h3>Sushruta asks</h3><p class="body">One short spoken question at a time, chosen from the last answer, with a read-back to confirm.</p></div>
+<div class="card d3"><p class="step">3</p><h3>Doctor reads</h3><p class="body">Scans the patient’s QR code and sees complaint, duration, symptoms, history and red flags on one screen.</p></div>
+<div class="card d4"><p class="step">4</p><h3>Patient hears the prescription</h3><p class="body">Doctor dictates it; the patient gets it on their phone in their language, read aloud.</p></div>
+</div>
+<p class="lead">The doctor’s two minutes go into examining and deciding, not asking. The patient never has to repeat their story: one lifelong ID carries every visit.</p>
+<div class="foot"><p>Problem and solution</p><p>03</p></div>
+</section>
+
+<section id="flow">
+<p class="eyebrow">The voice flow, as built</p>
+<h2>A real intake in Hindi takes about three minutes.</h2>
+<div class="grid2" style="gap:48px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<p class="who">Patient</p>
+<p class="quote">“तीन हफ्ते से खांसी है।” <span style="color:#6A7A73">(I have had a cough for three weeks.)</span></p>
+<p class="who sus">Sushruta</p>
+<p class="quote">“क्या आपने 3 हफ्ते कहा?” <span style="color:#6A7A73">(Did you say 3 weeks?)</span></p>
+<p class="who">Patient</p>
+<p class="quote">“हाँ।” <span style="color:#6A7A73">(Yes.)</span></p>
+<p class="who sus">Sushruta</p>
+<p class="quote">“क्या शाम या रात को बुखार आता है?” <span style="color:#6A7A73">(Evening fever?)</span> then weight loss, blood in cough, history, medicines, allergies, age.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:24px">
+<div class="card green d1"><p class="tag">Doctor sees</p><p class="body">Cough, 3 weeks. Reports evening fever and weight loss. Denies blood in cough. Age 42. Screening note: cough for 2 weeks or more meets the standard rule for a sputum test.</p></div>
+<div class="card d2"><p class="tag">Patient receives</p><p class="body">“Paracetamol 650, दिन में दो बार, खाने के बाद, 5 दिन तक” (twice a day, after food, for 5 days), shown and read aloud in their language.</p></div>
+</div>
+</div>
+<div class="foot"><p>Problem and solution</p><p>04</p></div>
+<aside>This is the exact flow in the working prototype. Questions adapt to the complaint: a toothache gets severity and cold or hot sensitivity instead of fever and weight loss.</aside>
+</section>
+
+<section id="voice" class="alt">
+<p class="eyebrow">Why voice comes first, and how it stays safe</p>
+<h2>Speaking is how patients already describe illness.</h2>
+<div class="grid2">
+<div class="card d1"><h3>Why voice</h3>
+<ul class="bullets">
+<li>Many OPD patients cannot read or type comfortably.</li>
+<li>India has 22 scheduled languages; a Tamil-speaking patient can be understood by a Hindi-speaking doctor.</li>
+<li>A form cannot ask “does the fever come at night?” based on the last answer.</li>
+<li>Doctors already say prescriptions aloud; dictation ends illegible handwriting.</li>
+</ul></div>
+<div class="card red d2"><h3>Built-in safety</h3>
+<ul class="bullets">
+<li>Never names a disease or suggests a medicine.</li>
+<li>Danger signs (chest pain, breathlessness, blood, fainting) stop the interview: “Go to the emergency counter now.”</li>
+<li>Durations and ages are read back before saving.</li>
+<li>Noise or silence triggers a retry, never a guess.</li>
+</ul></div>
+</div>
+<div class="foot"><p>Problem and solution</p><p>05</p></div>
+</section>
+
+<section id="users">
+<p class="eyebrow">Who it is for</p>
+<h2>Two users whose day changes at every visit.</h2>
+<div class="grid2">
+<div class="card d1"><p class="tag">Patients</p><h3>Patients in busy OPDs</h3><p class="body">Government hospitals and private clinics, especially people who can’t read or type easily. AIIMS Delhi alone records over 50 lakh outpatient visits a year; the new AIIMS network about 1.45 crore in 2025–26.</p></div>
+<div class="card d2"><p class="tag">Doctors</p><h3>About 13 lakh registered allopathic doctors</h3><p class="body">Working in two-minute slots. They get a complete, structured history before the patient sits down, and dictate prescriptions instead of writing them.</p></div>
+</div>
+<div class="grid3">
+<div class="card green d3"><p class="num" style="font-size:64px">2.5 lakh</p><p class="num-label">patients a year from one district hospital OPD seeing about 1,000 a day (our planning estimate)</p></div>
+<div class="card green d3"><p class="num" style="font-size:64px">90 crore+</p><p class="num-label">ABHA health IDs already issued, which our lifelong patient ID can link to</p></div>
+<div class="card green d4"><p class="num" style="font-size:64px">22</p><p class="num-label">scheduled languages; 5 supported today, more by adding one wording file each</p></div>
+</div>
+<div class="foot"><p>Who it is for · Sources: UNI, NMC via Lok Sabha, Ayushman Bharat Digital Mission</p><p>06</p></div>
+</section>
+
+<section id="depends" class="alt">
+<p class="eyebrow">What it depends on</p>
+<h2>Every paid service is optional. The core runs free, with no API keys.</h2>
+<table class="t">
+<tr><th style="width:20%">Job</th><th style="width:30%">What we use</th><th style="width:50%">If it gets costly or stops working</th></tr>
+<tr><td>Hearing the patient</td><td>Chrome speech recognition (free)</td><td>Patient types or taps Yes / No / Don’t know; later, self-hosted open Indian speech models</td></tr>
+<tr><td>Speaking to the patient</td><td>Sarvam AI Bulbul voices (optional)</td><td>Browser voice takes over instantly; each sentence is cached, so repeated questions cost nothing</td></tr>
+<tr><td>Deciding what to ask</td><td>Built-in rule engine in 5 languages</td><td>Runs on our server: no per-use cost, no outside service</td></tr>
+<tr><td>Reading unclear answers</td><td>Claude API (optional)</td><td>Rules take over for that turn; the AI only classifies answers and never writes to the patient</td></tr>
+<tr><td>Reading prescriptions</td><td>Rules, plus Claude for unusual dictation</td><td>Rules read dose, frequency, food timing and days; the doctor confirms every row</td></tr>
+<tr><td>Running it</td><td>One Docker container (Node.js)</td><td>Any small server or the hospital’s own machine; no vendor lock-in</td></tr>
+</table>
+<div class="foot"><p>What it depends on</p><p>07</p></div>
+<aside>The design rule from day one: the app must work with zero keys. Paid services only make it sound and understand better, and each has a fallback that is already built and tested.</aside>
+</section>
+
+<section id="launch">
+<p class="eyebrow">Launch plan</p>
+<h2>Start in one OPD, prove it, then grow.</h2>
+<div class="grid3">
+<div class="card d1"><p class="step">Months 0–3</p><h3>Pilot in one OPD</h3><p class="body">A medical college or district hospital, two willing doctors. QR posters at the registration counter and one volunteer helping first-time users. Hindi plus the local language.</p></div>
+<div class="card d2"><p class="step">Months 3–6</p><h3>WhatsApp and ABHA</h3><p class="body">A WhatsApp number so patients start from the app already on their phone. Link the patient ID to ABHA so history follows the patient between hospitals.</p></div>
+<div class="card d3"><p class="step">Months 6–12</p><h3>Grow</h3><p class="body">Private clinic and dental chains (per-doctor subscription), state health programmes for government OPDs, and new languages added as wording files.</p></div>
+</div>
+<div class="card green d4"><p class="tag">How we reach first users</p><p class="body">Community-medicine departments of medical colleges, hospital administrators who want shorter queues, doctors’ professional networks, and patients telling patients in the waiting area.</p></div>
+<div class="foot"><p>Launch plan</p><p>08</p></div>
+</section>
+
+<section id="measure" class="alt">
+<p class="eyebrow">How we’ll know it works</p>
+<h2>Pilot targets for the first three months.</h2>
+<table class="t">
+<tr><th style="width:28%">Signal</th><th style="width:52%">What we measure</th><th style="width:20%">Target</th></tr>
+<tr><td>History completeness</td><td>Consultations with duration, past illness, medicines and allergies recorded</td><td>Over 90%</td></tr>
+<tr><td>Missed screening</td><td>Patients meeting a standard screening rule (long cough, weight loss, constant thirst) who are sent for the test</td><td>Double today’s rate</td></tr>
+<tr><td>Patient adoption</td><td>Waiting patients who finish the voice intake</td><td>At least 40%</td></tr>
+<tr><td>Doctor adoption</td><td>Consultations where the doctor opens the profile</td><td>At least 70%</td></tr>
+<tr><td>Understanding</td><td>Patients who correctly repeat dose and timing on a follow-up call</td><td>At least 80%</td></tr>
+<tr><td>Safety</td><td>Danger-sign phrases in a test set that trigger the emergency alert</td><td>100%</td></tr>
+</table>
+<div class="foot"><p>Launch plan · Targets are our proposed pilot goals, not results</p><p>09</p></div>
+</section>
+
+<section id="risks">
+<p class="eyebrow">Main risks, stated honestly</p>
+<h2>The biggest risk is a confident but wrong profile.</h2>
+<div class="grid3">
+<div class="card red d1"><p class="tag">Misheard history</p><p class="body">Noise and dialects can turn “two weeks” into “two days”, and a busy doctor may trust the summary.</p><p class="body"><b>We reduce it by</b> reading numbers back to the patient, showing the original words and full conversation, and labelling every profile “patient-reported history”.</p></div>
+<div class="card warm d2"><p class="tag">Health data privacy</p><p class="body">Profiles are sensitive personal data.</p><p class="body"><b>We reduce it by</b> storing with consent under the DPDP Act, keeping data on the hospital’s server, and linking to ABHA instead of creating yet another record.</p></div>
+<div class="card d3"><p class="tag">Doctors not using it</p><p class="body">A tool that adds work will be ignored.</p><p class="body"><b>We reduce it by</b> one screen, a 30-second spoken summary, a ready list of questions to ask, and dictation instead of writing.</p></div>
+</div>
+<div class="foot"><p>Launch plan</p><p>10</p></div>
+</section>
+
+<section id="built" class="alt">
+<p class="eyebrow">Already built and working</p>
+<h2>A working prototype, started with one command.</h2>
+<div class="grid2">
+<div class="card d1"><h3>Patient side</h3>
+<ul class="bullets">
+<li>Voice chat in Hindi, English, Tamil, Bengali and Marathi</li>
+<li>Follow-up questions that adapt to 9 complaint types</li>
+<li>Understands everyday answers: “not much”, “sometimes”, “a week and a half”, “it got better”</li>
+<li>Emergency alert on danger signs</li>
+<li>QR code and lifelong ID; prescription read aloud</li>
+</ul></div>
+<div class="card d2"><h3>Doctor side</h3>
+<ul class="bullets">
+<li>Queue with urgent patients first</li>
+<li>One-screen profile in English or Hindi, with a spoken summary</li>
+<li>Dictated prescription to an editable table, Hinglish included</li>
+<li>Earlier visits on a timeline</li>
+<li>28 automated tests; Docker; no keys needed</li>
+</ul></div>
+</div>
+<p class="text">Code: <b>github.com/sike990/Sushruta</b> · built spec-first with GitHub Spec Kit · every spoken line editable in one file per language.</p>
+<div class="foot"><p>Launch plan</p><p>11</p></div>
+</section>
+
+<section id="close" class="statement">
+<p class="eyebrow">Sushruta</p>
+<h2 style="font-size:88px; max-width:1500px">The waiting room becomes the first part of the consultation.</h2>
+<p class="lead" style="max-width:1400px">Patients speak in their own language. Doctors get the full story in seconds. Nobody is diagnosed by a machine, and nobody has to read to be heard.</p>
+<div class="foot"><p>github.com/sike990/Sushruta</p><p>12</p></div>
+</section>
+
+</body></html>

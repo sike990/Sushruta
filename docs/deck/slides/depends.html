@@ -1,0 +1,15 @@
+<section id="depends" class="alt">
+<p class="eyebrow">What it depends on</p>
+<h2>Every paid service is optional. The core runs free, with no API keys.</h2>
+<table class="t">
+<tr><th style="width:20%">Job</th><th style="width:30%">What we use</th><th style="width:50%">If it gets costly or stops working</th></tr>
+<tr><td>Hearing the patient</td><td>Chrome speech recognition (free)</td><td>Patient types or taps Yes / No / Don’t know; later, self-hosted open Indian speech models</td></tr>
+<tr><td>Speaking to the patient</td><td>Sarvam AI Bulbul voices (optional)</td><td>Browser voice takes over instantly; each sentence is cached, so repeated questions cost nothing</td></tr>
+<tr><td>Deciding what to ask</td><td>Built-in rule engine in 5 languages</td><td>Runs on our server: no per-use cost, no outside service</td></tr>
+<tr><td>Reading unclear answers</td><td>Claude API (optional)</td><td>Rules take over for that turn; the AI only classifies answers and never writes to the patient</td></tr>
+<tr><td>Reading prescriptions</td><td>Rules, plus Claude for unusual dictation</td><td>Rules read dose, frequency, food timing and days; the doctor confirms every row</td></tr>
+<tr><td>Running it</td><td>One Docker container (Node.js)</td><td>Any small server or the hospital’s own machine; no vendor lock-in</td></tr>
+</table>
+<div class="foot"><p>What it depends on</p><p>07</p></div>
+<aside>The design rule from day one: the app must work with zero keys. Paid services only make it sound and understand better, and each has a fallback that is already built and tested.</aside>
+</section>
