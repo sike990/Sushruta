@@ -5,8 +5,8 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const json = (url, opts) => fetch(url, opts).then(async (r) => { const b = await r.json(); if (!r.ok) throw new Error(b.error || r.statusText); return b; });
 
 const L = {
-  en: { label: 'Patient-reported history', words: 'In their words', since: 'for', severity: 'Severity', age: 'Age', past: 'Past illness', meds: 'Current medicines', allergies: 'Allergies', present: 'Reports', absent: 'Denies', ask: 'Ask next', history: 'History', transcript: 'Full conversation', rx: 'Prescription', earlier: 'Earlier visits', play: '▶ Play summary', corrections: 'Patient corrected', notStated: 'not stated', speaks: 'speaks', years: 'y', notDone: 'This patient has not finished the voice intake yet.', urgent: 'sent to the emergency counter' },
-  hi: { label: 'मरीज़ द्वारा बताया गया इतिहास', words: 'मरीज़ के शब्द', since: 'से', severity: 'तीव्रता', age: 'उम्र', past: 'पुरानी बीमारी', meds: 'चल रही दवाएँ', allergies: 'एलर्जी', present: 'है', absent: 'नहीं है', ask: 'आगे पूछें', history: 'इतिहास', transcript: 'पूरी बातचीत', rx: 'पर्ची', earlier: 'पिछली विज़िट', play: '▶ सारांश सुनें', corrections: 'मरीज़ का सुधार', notStated: 'नहीं बताया', speaks: 'भाषा', years: 'साल', notDone: 'इस मरीज़ ने अभी बातचीत पूरी नहीं की है।', urgent: 'इमरजेंसी काउंटर भेजा गया' },
+  en: { label: 'Patient-reported history', words: 'In their words', since: 'for', severity: 'Severity', age: 'Age', past: 'Past illness', meds: 'Current medicines', allergies: 'Allergies', present: 'Reports', absent: 'Denies', ask: 'Ask next', history: 'History', transcript: 'Full conversation', rx: 'Prescription', earlier: 'Earlier visits', play: '▶ Play summary', corrections: 'Patient corrected', notStated: 'not stated', speaks: 'speaks', years: 'y', notDone: 'This patient has not finished the voice intake yet.', urgent: 'sent to the emergency counter', rxHint: 'Press Dictate and speak the prescription, one medicine at a time. For example: “Paracetamol 650, twice daily after food, five days. Next, …”' },
+  hi: { label: 'मरीज़ द्वारा बताया गया इतिहास', words: 'मरीज़ के शब्द', since: 'से', severity: 'तीव्रता', age: 'उम्र', past: 'पुरानी बीमारी', meds: 'चल रही दवाएँ', allergies: 'एलर्जी', present: 'है', absent: 'नहीं है', ask: 'आगे पूछें', history: 'इतिहास', transcript: 'पूरी बातचीत', rx: 'पर्ची', earlier: 'पिछली विज़िट', play: '▶ सारांश सुनें', corrections: 'मरीज़ का सुधार', notStated: 'नहीं बताया', speaks: 'भाषा', years: 'साल', notDone: 'इस मरीज़ ने अभी बातचीत पूरी नहीं की है।', urgent: 'इमरजेंसी काउंटर भेजा गया', rxHint: 'डिक्टेट दबाइए और पर्ची बोलिए, एक बार में एक दवा। उदाहरण: “Paracetamol 650, twice daily after food, five days. Next, …”' },
 };
 const TIMING = { after_food: 'After food', before_food: 'Before food', any: 'Any time' };
 
@@ -130,7 +130,7 @@ function rxSection(v, t) {
       <a class="btn small ghost" href="/patient?visit=${encodeURIComponent(v.id)}">Open the patient's screen →</a></section>`;
   }
   return `<section class="pv-card pv-rx"><h3>${esc(t.rx)}</h3>
-    <textarea id="rxText" class="rx-text" placeholder="Press Dictate and say: Paracetamol 650, twice daily after food, five days. Next, ..."></textarea>
+    <textarea id="rxText" class="rx-text" placeholder="${esc(t.rxHint)}"></textarea>
     <div class="rx-actions">
       ${canListen ? '<button id="dictate" class="btn small">🎙️ Dictate prescription</button>' : '<span class="label-line">Voice dictation needs Chrome; type instead.</span>'}
       <button id="parse" class="btn small ghost">Fill table</button>

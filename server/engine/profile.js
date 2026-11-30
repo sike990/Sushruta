@@ -119,7 +119,8 @@ export function spokenSummary(p, lang = 'en') {
     const v = (x) => HI.values[x] ?? x;
     const parts = [`${r.chiefComplaint}, ${r.duration} से।`];
     if (r.symptomsPresent.length) parts.push(`साथ में: ${r.symptomsPresent.join(', ')}।`);
-    if (r.symptomsAbsent.length) parts.push(`नहीं है: ${r.symptomsAbsent.join(', ')}।`);
+    // Said as "X की शिकायत नहीं है": a leading "नहीं है:" sounds like a stray "no" when spoken.
+    if (r.symptomsAbsent.length) parts.push(`${r.symptomsAbsent.join(', ')} की शिकायत नहीं है।`);
     if (r.severity !== '—') parts.push(`तकलीफ़: ${r.severity}।`);
     parts.push(`पुरानी बीमारी: ${v(p.past?.conditions?.join(', ') || p.past?.text || '—')}।`);
     parts.push(`चल रही दवाएँ: ${v(r.medicines)}। एलर्जी: ${v(r.allergies)}।`);
