@@ -17,6 +17,23 @@ const SUGGESTED = {
   followup: ['Which earlier problem got better? See earlier visits', 'Finished the full course of medicines?'],
 };
 
+// Hindi versions of the doctor's suggested questions (shown in the हिन्दी view).
+const SUGGESTED_HI = {
+  'Contact with anyone who has TB?': 'किसी टीबी मरीज़ के संपर्क में रहे?', 'Night sweats?': 'रात को पसीना आता है?',
+  'Smoking history?': 'धूम्रपान करते हैं?', 'Sputum colour?': 'बलगम का रंग?',
+  'Highest temperature recorded?': 'सबसे ज़्यादा कितना बुखार नापा?', 'Travel or mosquito exposure?': 'कहीं यात्रा या मच्छरों से संपर्क?',
+  'Urine colour / burning?': 'पेशाब का रंग / जलन?', 'Allergy history?': 'एलर्जी का इतिहास?', 'Ear pain or discharge?': 'कान में दर्द या पानी?',
+  'Last dental visit?': 'पिछली बार दांत कब दिखाए?', 'Bleeding gums?': 'मसूड़ों से खून?', 'Pain on biting?': 'चबाने पर दर्द?',
+  'Blood in stool?': 'मल में खून?', 'Recent outside food or water?': 'हाल में बाहर का खाना या पानी?', 'Pain location?': 'दर्द कहाँ है?',
+  'Worst headache of life?': 'अब तक का सबसे तेज़ सिरदर्द?', 'Neck stiffness?': 'गर्दन में अकड़न?', 'Screen time / sleep?': 'स्क्रीन टाइम / नींद?',
+  'Morning stiffness?': 'सुबह जकड़न?', 'Which joints?': 'कौन से जोड़?', 'Occupation / lifting?': 'काम / भारी सामान उठाना?',
+  'New soap or detergent?': 'नया साबुन या डिटर्जेंट?', 'Family members itching?': 'घर में और किसी को खुजली?',
+  'Onset and trigger?': 'कब और कैसे शुरू हुआ?', 'Any similar episode before?': 'पहले भी ऐसा हुआ है?',
+  'Which earlier problem got better? See earlier visits': 'कौन सी पुरानी तकलीफ़ ठीक हुई? पिछली विज़िट देखें',
+  'Finished the full course of medicines?': 'दवा का पूरा कोर्स किया?',
+};
+const VALUE_HI = { None: 'कोई नहीं', "Doesn't know": 'पता नहीं' };
+
 const SEVERITY_LABELS = {
   mild: { en: 'Mild', hi: 'हल्की' },
   moderate: { en: 'Moderate', hi: 'मध्यम' },
@@ -70,14 +87,14 @@ export function renderProfile(p, lang = 'en') {
     severity: p.severity ? (SEVERITY_LABELS[p.severity]?.[lang] ?? SEVERITY_LABELS[p.severity]?.en ?? p.severity) : '—',
     symptomsPresent: yes,
     symptomsAbsent: no,
-    pastIllness: p.past ? (p.past.conditions?.length ? `${p.past.conditions.join(', ')} (“${p.past.text}”)` : p.past.text) : '—',
-    medicines: p.meds ?? '—',
-    allergies: p.allergies ?? '—',
+    pastIllness: p.past ? (p.past.conditions?.length ? `${p.past.conditions.join(', ')} (“${p.past.text}”)` : (lang === 'hi' ? VALUE_HI[p.past.text] ?? p.past.text : p.past.text)) : '—',
+    medicines: (lang === 'hi' ? VALUE_HI[p.meds] : null) ?? p.meds ?? '—',
+    allergies: (lang === 'hi' ? VALUE_HI[p.allergies] : null) ?? p.allergies ?? '—',
     age: p.age ?? '—',
     corrections: p.corrections ?? [],
     redFlags: (p.redFlags ?? []).map((f) => RED_FLAG_LABELS[f] ?? f).map((f) => (lang === 'hi' ? HI.redFlags[f] ?? f : f)),
     screening: (p.screening ?? []).map((f) => (lang === 'hi' ? HI.screening[f] ?? f : f)),
-    suggestedQuestions: p.suggestedQuestions ?? [],
+    suggestedQuestions: (p.suggestedQuestions ?? []).map((q) => (lang === 'hi' ? SUGGESTED_HI[q] ?? q : q)),
   };
 }
 

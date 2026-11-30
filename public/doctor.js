@@ -5,8 +5,8 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const json = (url, opts) => fetch(url, opts).then(async (r) => { const b = await r.json(); if (!r.ok) throw new Error(b.error || r.statusText); return b; });
 
 const L = {
-  en: { label: 'Patient-reported history', complaint: 'Chief complaint', words: "Patient's words", duration: 'Duration', severity: 'Severity', age: 'Age', past: 'Past illness', meds: 'Current medicines', allergies: 'Allergies', present: 'Reports', absent: 'Denies', ask: 'You may want to ask', transcript: 'Full conversation', rx: 'Prescription', history: 'Earlier visits', play: '▶ Play summary', corrections: 'Patient corrections' },
-  hi: { label: 'मरीज़ द्वारा बताया गया इतिहास', complaint: 'मुख्य तकलीफ़', words: 'मरीज़ के शब्द', duration: 'कब से', severity: 'तीव्रता', age: 'उम्र', past: 'पुरानी बीमारी', meds: 'चल रही दवाएँ', allergies: 'एलर्जी', present: 'है', absent: 'नहीं है', ask: 'आप पूछ सकते हैं', transcript: 'पूरी बातचीत', rx: 'पर्ची', history: 'पिछली विज़िट', play: '▶ सारांश सुनें', corrections: 'मरीज़ के सुधार' },
+  en: { label: 'Patient-reported history', words: 'In their words', since: 'for', severity: 'Severity', age: 'Age', past: 'Past illness', meds: 'Current medicines', allergies: 'Allergies', present: 'Reports', absent: 'Denies', ask: 'Ask next', history: 'History', transcript: 'Full conversation', rx: 'Prescription', earlier: 'Earlier visits', play: '▶ Play summary', corrections: 'Patient corrected', notStated: 'not stated', speaks: 'speaks', years: 'y', notDone: 'This patient has not finished the voice intake yet.', urgent: 'sent to the emergency counter' },
+  hi: { label: 'मरीज़ द्वारा बताया गया इतिहास', words: 'मरीज़ के शब्द', since: 'से', severity: 'तीव्रता', age: 'उम्र', past: 'पुरानी बीमारी', meds: 'चल रही दवाएँ', allergies: 'एलर्जी', present: 'है', absent: 'नहीं है', ask: 'आगे पूछें', history: 'इतिहास', transcript: 'पूरी बातचीत', rx: 'पर्ची', earlier: 'पिछली विज़िट', play: '▶ सारांश सुनें', corrections: 'मरीज़ का सुधार', notStated: 'नहीं बताया', speaks: 'भाषा', years: 'साल', notDone: 'इस मरीज़ ने अभी बातचीत पूरी नहीं की है।', urgent: 'इमरजेंसी काउंटर भेजा गया' },
 };
 const TIMING = { after_food: 'After food', before_food: 'Before food', any: 'Any time' };
 
@@ -43,8 +43,11 @@ async function openPatient(id) {
 
 const currentVisit = (p) => p.visits.find((v) => v.status === 'urgent' || v.status === 'waiting') ?? p.visits[0];
 
-function field(k, v, normal = false) {
-  return `<div class="field"><div class="k">${esc(k)}</div><div class="v ${normal ? 'normal' : ''}">${esc(v)}</div></div>`;
+const STATUS = { waiting: 'Waiting', urgent: 'Urgent', done: 'Seen', intake: 'Talking now' };
+
+function row(label, value, t) {
+  const empty = value == null || value === '—' || value === '';
+  return `<div class="dl-row"><dt>${esc(label)}</dt><dd class="${empty ? 'muted' : ''}">${esc(empty ? t.notStated : value)}</dd></div>`;
 }
 
 function render() {
@@ -53,43 +56,67 @@ function render() {
   const v = currentVisit(p);
   const pr = v?.profile;
   const older = p.visits.filter((x) => x !== v);
+  const when = v ? new Date(v.createdAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const duration = pr && pr.duration !== '—' ? (s.lang === 'hi' ? `${pr.duration} ${t.since}` : `${t.since} ${pr.duration}`) : '';
+
   $('main').innerHTML = `
-    <div class="p-head">
-      <h2>${esc(p.id)}${p.name ? ` · ${esc(p.name)}` : ''}</h2>
-      <span class="meta">${p.age ? `${esc(p.age)} y · ` : ''}speaks ${esc(p.langName)}</span>
-      <div class="lang-toggle"><button data-l="en" class="${s.lang === 'en' ? 'on' : ''}">EN</button><button data-l="hi" class="${s.lang === 'hi' ? 'on' : ''}">हिन्दी</button></div>
-    </div>
-    <div class="label-line">${esc(t.label)} · ${v ? new Date(v.createdAt).toLocaleString() : ''} · ${esc(v?.status ?? '')}</div>
-    ${!pr ? '<div class="banner amber">This patient has not finished the voice intake yet.</div>' : `
-      ${pr.redFlags.length ? `<div class="banner red">🚨 ${esc(pr.redFlags.join(', '))} — sent to emergency counter</div>` : ''}
-      ${pr.screening.map((f) => `<div class="banner amber">⚑ ${esc(f)}</div>`).join('')}
-      <div class="rx-actions" style="margin:0 0 12px"><button id="play" class="btn small">${esc(t.play)}</button></div>
-      <div class="grid">
-        ${field(t.complaint, pr.chiefComplaint)}
-        ${field(t.duration, pr.duration)}
-        ${field(t.severity, pr.severity)}
-        ${field(t.age, pr.age)}
-        ${field(t.past, pr.pastIllness, true)}
-        ${field(t.meds, pr.medicines, true)}
-        ${field(t.allergies, pr.allergies, true)}
-        ${field(t.words, `“${pr.patientWords}”`, true)}
+    <div class="pv">
+      <header class="pv-head">
+        <div class="pv-who">
+          <h2>${esc(p.id)}${p.name ? ` <span>· ${esc(p.name)}</span>` : ''}</h2>
+          <div class="pv-meta">${p.age ? `${esc(p.age)} ${esc(t.years)} · ` : ''}${esc(t.speaks)} ${esc(p.langName)} · ${esc(when)}
+            ${v ? `<span class="status-pill ${esc(v.status)}">${esc(STATUS[v.status] ?? v.status)}</span>` : ''}</div>
+        </div>
+        <div class="pv-tools">
+          ${pr ? `<button id="play" class="btn small ghost">${esc(t.play)}</button>` : ''}
+          <div class="lang-toggle"><button data-l="en" class="${s.lang === 'en' ? 'on' : ''}">EN</button><button data-l="hi" class="${s.lang === 'hi' ? 'on' : ''}">हिन्दी</button></div>
+        </div>
+      </header>
+
+      ${!pr ? `<div class="banner amber">${esc(t.notDone)}</div>` : `
+      ${pr.redFlags.length ? `<div class="banner red">🚨 ${esc(pr.redFlags.join(', '))} — ${esc(t.urgent)}</div>` : ''}
+
+      <section class="pv-hero">
+        <div class="pv-eyebrow">${esc(t.label)}</div>
+        <div class="pv-complaint">${esc(pr.chiefComplaint)}${duration ? ` <span>${esc(duration)}</span>` : ''}</div>
+        ${pr.patientWords ? `<p class="pv-quote">“${esc(pr.patientWords)}”</p>` : ''}
+        <div class="pv-chips">
+          ${pr.severity !== '—' ? `<span class="chip-sev ${/severe|बहुत/i.test(pr.severity) ? 'severe' : ''}">${esc(t.severity)}: ${esc(pr.severity)}</span>` : ''}
+          ${pr.symptomsPresent.map((x) => `<span class="chip-yes">✓ ${esc(x)}</span>`).join('')}
+          ${pr.symptomsAbsent.map((x) => `<span class="chip-no">✕ ${esc(x)}</span>`).join('')}
+        </div>
+        ${pr.screening.length ? `<ul class="pv-flags">${pr.screening.map((f) => `<li>⚑ ${esc(f)}</li>`).join('')}</ul>` : ''}
+      </section>
+
+      <div class="pv-cols">
+        <section class="pv-card">
+          <h3>${esc(t.history)}</h3>
+          <dl>
+            ${row(t.past, pr.pastIllness, t)}
+            ${row(t.meds, pr.medicines, t)}
+            ${row(t.allergies, pr.allergies, t)}
+            ${row(t.age, pr.age, t)}
+            ${pr.corrections.length ? row(t.corrections, pr.corrections.map((c) => `“${c}”`).join(' · '), t) : ''}
+          </dl>
+        </section>
+        <section class="pv-card">
+          <h3>${esc(t.ask)}</h3>
+          <ul class="checklist">${pr.suggestedQuestions.map((q, i) => `<li><input type="checkbox" id="ask-${i}" /><label for="ask-${i}">${esc(q)}</label></li>`).join('')}</ul>
+        </section>
+      </div>`}
+
+      ${v ? rxSection(v, t) : ''}
+
+      <div class="pv-cols">
+        ${older.length ? `<section class="pv-card"><h3>${esc(t.earlier)}</h3><div class="timeline">${older.map((o) => `
+          <div class="tl"><b>${new Date(o.createdAt).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(o.profile?.chiefComplaint ?? '—')}${o.profile && o.profile.duration !== '—' ? `, ${esc(o.profile.duration)}` : ''}</b>
+          <span>${o.prescription?.length ? o.prescription.map((i) => esc(`${i.medicine} ${i.dose}`.trim())).join(', ') : '—'}</span></div>`).join('')}
+        </div></section>` : ''}
+        ${v ? `<section class="pv-card"><details><summary>${esc(t.transcript)} (${v.transcript.length})</summary><div class="transcript">
+          ${v.transcript.map((m) => `<div class="${m.from === 'patient' ? 't-p' : 't-a'}"><b>${m.from === 'patient' ? 'Patient' : 'Sushruta'}:</b> ${esc(m.text)}${m.confidence ? ` <small>(${Math.round(m.confidence * 100)}%)</small>` : ''}</div>`).join('')}
+        </div></details></section>` : ''}
       </div>
-      <div class="section"><h3>${esc(t.present)} / ${esc(t.absent)}</h3><div class="tags">
-        ${pr.symptomsPresent.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}
-        ${pr.symptomsAbsent.map((x) => `<span class="tag no">${esc(x)}</span>`).join('')}
-        ${!pr.symptomsPresent.length && !pr.symptomsAbsent.length ? '<span class="label-line">—</span>' : ''}
-      </div></div>
-      ${pr.corrections.length ? `<div class="section"><h3>${esc(t.corrections)}</h3>${pr.corrections.map((c) => `<div>“${esc(c)}”</div>`).join('')}</div>` : ''}
-      <div class="section"><h3>${esc(t.ask)}</h3><div class="tags">${pr.suggestedQuestions.map((q) => `<span class="tag" style="background:#eef1f0;color:var(--ink)">${esc(q)}</span>`).join('')}</div></div>
-    `}
-    ${v ? `<div class="section card"><details><summary>${esc(t.transcript)}</summary><div class="transcript">
-      ${v.transcript.map((m) => `<div class="${m.from === 'patient' ? 't-p' : 't-a'}"><b>${m.from === 'patient' ? 'Patient' : 'Sushruta'}:</b> ${esc(m.text)}${m.confidence ? ` <small>(${Math.round(m.confidence * 100)}%)</small>` : ''}</div>`).join('')}
-    </div></details></div>` : ''}
-    ${v ? rxSection(v, t) : ''}
-    ${older.length ? `<div class="section"><h3>${esc(t.history)}</h3><div class="timeline">${older.map((o) => `
-      <div class="tl"><b>${new Date(o.createdAt).toLocaleDateString()} — ${esc(o.profile?.chiefComplaint ?? 'Intake not finished')}${o.profile ? `, ${esc(o.profile.duration)}` : ''}</b>
-      <span>${o.prescription?.length ? o.prescription.map((i) => esc(`${i.medicine} ${i.dose}`.trim())).join(', ') : 'No prescription recorded'}</span></div>`).join('')}
-    </div></div>` : ''}`;
+    </div>`;
 
   $('main').querySelectorAll('.lang-toggle button').forEach((b) => { b.onclick = () => { s.lang = b.dataset.l; openPatient(s.patientId); }; });
   $('play')?.addEventListener('click', () => speak(v.spokenSummary, s.lang === 'hi' ? 'hi-IN' : 'en-IN'));
@@ -99,17 +126,17 @@ function render() {
 // ---------------------------------------------------------------- prescription
 function rxSection(v, t) {
   if (v.prescription?.length && !s.items.length) {
-    return `<div class="section card"><h3>${esc(t.rx)} ✓ sent to patient</h3><ol>${v.prescription.map((i) => `<li>${esc(rowText(i))}</li>`).join('')}</ol>
-      <a class="btn small ghost" href="/patient?visit=${encodeURIComponent(v.id)}">Open the patient's screen →</a></div>`;
+    return `<section class="pv-card pv-rx"><h3>${esc(t.rx)} <span class="status-pill done">✓ sent</span></h3><ol>${v.prescription.map((i) => `<li>${esc(rowText(i))}</li>`).join('')}</ol>
+      <a class="btn small ghost" href="/patient?visit=${encodeURIComponent(v.id)}">Open the patient's screen →</a></section>`;
   }
-  return `<div class="section card"><h3>${esc(t.rx)}</h3>
+  return `<section class="pv-card pv-rx"><h3>${esc(t.rx)}</h3>
     <textarea id="rxText" class="rx-text" placeholder="Press Dictate and say: Paracetamol 650, twice daily after food, five days. Next, ..."></textarea>
     <div class="rx-actions">
       ${canListen ? '<button id="dictate" class="btn small">🎙️ Dictate prescription</button>' : '<span class="label-line">Voice dictation needs Chrome; type instead.</span>'}
       <button id="parse" class="btn small ghost">Fill table</button>
       <span id="rxStatus" class="label-line" style="margin:0"></span>
     </div>
-    <div id="rxTable"></div></div>`;
+    <div id="rxTable"></div></section>`;
 }
 
 const rowText = (i) => [`${i.medicine} ${i.dose ?? ''}`.trim(), i.sos ? 'when needed' : i.frequency ? `${i.frequency}×/day` : '', i.timing !== 'any' ? TIMING[i.timing] : '', i.days ? `${i.days} days` : ''].filter(Boolean).join(', ');
