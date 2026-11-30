@@ -40,12 +40,23 @@ function browserSpeak(text, locale) {
   });
 }
 
-async function serverSpeak(text, locale, token) {
-  const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, locale }) });
-  if (!res.ok) throw new Error(`tts ${res.status}`);
-  const url = URL.createObjectURL(await res.blob());
-  if (token !== speakToken) { URL.revokeObjectURL(url); return; } // a newer speak() or stop() won
-  await new Promise((resolve, reject) => {
+// Long text is spoken one sentence at a time with a short pause in between, so a summary
+// or a prescription doesn't run together as one breathless stream.
+const SENTENCE_PAUSE_MS = 700;
+const splitSentences = (text) => String(text).split(/(?<=[।.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Download one sentence of natural voice; resolves to a blob URL, or null on any failure. */
+async function fetchVoice(text, locale) {
+  try {
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, locale }) });
+    if (!res.ok) return null;
+    return URL.createObjectURL(await res.blob());
+  } catch { return null; }
+}
+
+function playUrl(url) {
+  return new Promise((resolve, reject) => {
     const audio = new Audio(url);
     currentAudio = audio;
     const done = () => { URL.revokeObjectURL(url); if (currentAudio === audio) currentAudio = null; resolve(); };
@@ -61,11 +72,22 @@ export async function speak(text, locale) {
   if (!text) return;
   stopSpeaking();
   const token = ++speakToken;
-  if (serverVoice) {
-    try { await serverSpeak(text, locale, token); return; } catch (err) { console.warn('Natural voice unavailable, using browser voice:', err.message); }
-    if (token !== speakToken) return;
+  const parts = splitSentences(text);
+  // Ask for every sentence's audio at once, so later sentences are ready when their turn comes.
+  const voices = serverVoice ? parts.map((p) => fetchVoice(p, locale)) : [];
+  for (let i = 0; i < parts.length; i++) {
+    if (token !== speakToken) break; // stopped, or a newer speak() took over
+    const url = serverVoice ? await voices[i] : null;
+    if (token !== speakToken) { if (url) URL.revokeObjectURL(url); break; }
+    let spoken = false;
+    if (url) {
+      try { await playUrl(url); spoken = true; } catch (err) { console.warn('Natural voice unavailable, using browser voice:', err.message); }
+    }
+    if (!spoken && token === speakToken) await browserSpeak(parts[i], locale);
+    if (i < parts.length - 1 && token === speakToken) await sleep(SENTENCE_PAUSE_MS);
   }
-  await browserSpeak(text, locale);
+  // Free any audio that was fetched but never played.
+  voices.slice(1).forEach((v) => v.then((u) => u && token !== speakToken && URL.revokeObjectURL(u)));
 }
 
 export function stopSpeaking() {
