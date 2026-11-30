@@ -52,7 +52,8 @@ app.post('/api/intake', (req, res) => {
 app.post('/api/intake/:visitId/answer', async (req, res) => {
   const visit = store.getVisit(req.params.visitId);
   if (!visit) return bad(res, 404, 'Visit not found');
-  const text = String(req.body?.text ?? '').slice(0, 500);
+  // Same mishearing fix as public/speech.js, for typed or older clients: "काम हुआ" → "कम हुआ".
+  const text = String(req.body?.text ?? '').slice(0, 500).replace(/काम(\s+(?:हुआ|हुई|हो\s+गया|हो\s+गई|हो\s+रहा|हो\s+रही))/g, 'कम$1');
   const confidence = typeof req.body?.confidence === 'number' ? req.body.confidence : undefined;
   const now = new Date().toISOString();
   if (text.trim()) visit.transcript.push({ from: 'patient', text, at: now, confidence });

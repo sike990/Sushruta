@@ -101,6 +101,11 @@ export function stopSpeaking() {
  * @returns {{ promise: Promise<{text: string, confidence: number|undefined}>, stop: () => void }}
  * Empty text means nothing usable was heard (silence or noise).
  */
+// Known speech-recognition mishearings, fixed before the text is shown or sent.
+// Chrome often hears "कम हुआ" (reduced) as "काम हुआ" (work done) in the weight-loss answer.
+const HEARD_FIXES = [[/काम(\s+(?:हुआ|हुई|हो\s+गया|हो\s+गई|हो\s+रहा|हो\s+रही))/g, 'कम$1']];
+export const fixHeard = (text) => HEARD_FIXES.reduce((t, [re, to]) => t.replace(re, to), String(text));
+
 export function listen(locale, { onInterim, continuous = false } = {}) {
   let rec;
   const promise = new Promise((resolve, reject) => {
@@ -123,13 +128,13 @@ export function listen(locale, { onInterim, continuous = false } = {}) {
           if (r[0].confidence > 0) confidences.push(r[0].confidence);
         } else interim += r[0].transcript;
       }
-      onInterim?.((finalText + interim).trim());
+      onInterim?.(fixHeard((finalText + interim).trim()));
     };
     rec.onerror = (e) => { if (e.error !== 'no-speech' && e.error !== 'aborted') failed = e.error; };
     rec.onend = () => {
       if (failed === 'not-allowed' || failed === 'service-not-allowed') return reject(new Error('mic-blocked'));
       const confidence = confidences.length ? confidences.reduce((a, b) => a + b, 0) / confidences.length : undefined;
-      resolve({ text: finalText.trim(), confidence });
+      resolve({ text: fixHeard(finalText.trim()), confidence });
     };
     rec.start();
   });
