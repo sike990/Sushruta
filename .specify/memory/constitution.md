@@ -1,50 +1,57 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Sushruta Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Voice-First
+Every patient-facing step MUST be completable by speaking and listening alone. Every question
+and message the app shows a patient MUST also be spoken aloud and have a replay button. Text
+and tap buttons are fallbacks, never the primary path. Rationale: many OPD patients cannot read
+or type comfortably.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Runs Without Secret Keys
+The app MUST start with `docker compose up` and show its main screen with no `.env` file and
+no API keys. The full demo flow (intake, profile, QR, prescription) MUST work offline using the
+built-in rule-based engine. An AI provider key, when present, MAY improve questioning and
+translation; when absent, the UI MUST say "AI key not set — using built-in engine" rather than
+failing. Rationale: judges start the app without keys.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Never Diagnose (NON-NEGOTIABLE)
+The assistant MUST only collect, structure and translate patient-reported history. It MUST NOT
+name a disease, suggest a medicine, or reassure. Red-flag symptoms MUST stop the interview and
+show an emergency alert immediately. Every profile MUST be labelled "Patient-reported history".
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Verify What Was Heard
+Durations, ages and doses MUST be read back for confirmation before they are saved. The
+original transcript MUST always be visible to the doctor. Low-confidence or empty speech input
+MUST trigger a retry, never a silent wrong entry.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simple and Self-Contained
+One Node.js service, no frontend build step, no native modules, no external database. Prefer
+browser APIs (Web Speech, BarcodeDetector) over third-party services. New dependencies need a
+clear reason.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Runtime: Node.js 22, Express. Frontend: plain HTML, CSS and ES modules served statically.
+- Storage: a JSON file under `data/`, mounted as a Docker volume.
+- Delivery: `docker-compose.yml` exposing port 3000; `.env.example` with placeholders only.
+- Languages supported at launch: Hindi, English, Tamil, Bengali, Marathi.
+- Patient health data stays on the server instance; no third-party analytics.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Work follows Spec Kit: constitution → spec → plan → tasks → implement.
+- Commit after every completed step with a Conventional Commit message
+  (`feat:`, `fix:`, `docs:`, `chore:`).
+- Each user story is verified in a real browser against its acceptance scenarios before the
+  next story starts.
+- The app is checked to boot from a clean clone with `docker compose up` before submission.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution overrides other practices in this repository. Amendments are made by editing
+this file with a version bump (MAJOR for removed or redefined principles, MINOR for new
+principles or sections, PATCH for wording) and a commit that explains the change. Every plan
+MUST include a Constitution Check against Principles I–V.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
