@@ -1,4 +1,4 @@
-import { canListen, listen, speak } from './speech.js';
+import { canListen, listen, speak, useServerVoice } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -228,6 +228,7 @@ async function scan() {
 // ---------------------------------------------------------------- boot
 (async () => {
   const cfg = await json('/api/config').catch(() => ({ ai: false }));
+  useServerVoice(cfg.voice === 'sarvam');
   if (!cfg.ai) { $('notice').textContent = 'AI key not set — prescriptions are read by the built-in rules.'; $('notice').classList.remove('hidden'); }
   $('lookup').onsubmit = (e) => { e.preventDefault(); if ($('lookupId').value.trim()) openPatient($('lookupId').value); };
   $('scanBtn').onclick = scan;

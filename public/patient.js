@@ -1,4 +1,4 @@
-import { canListen, canSpeak, listen, speak, stopSpeaking } from './speech.js';
+import { canListen, canSpeak, listen, speak, stopSpeaking, useServerVoice } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
 const SILENCE_REPEAT_MS = 8000;
@@ -16,8 +16,10 @@ const localeOf = {};
 // ---------------------------------------------------------------- setup
 async function init() {
   const cfg = await fetch('/api/config').then((r) => r.json()).catch(() => ({ ai: false, languages: [] }));
+  useServerVoice(cfg.voice === 'sarvam');
   const notes = [];
   if (!cfg.ai) notes.push('AI key not set — using the built-in engine.');
+  if (cfg.voice !== 'sarvam') notes.push('Voice key not set — using the browser voice.');
   if (!canListen) notes.push('This browser cannot listen. Use Chrome for voice, or type your answers.');
   if (notes.length) { $('notice').textContent = notes.join(' '); $('notice').classList.remove('hidden'); }
 

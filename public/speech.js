@@ -16,8 +16,14 @@ function pickVoice(locale) {
     || null;
 }
 
-/** Speak text in the given locale. Resolves when speech ends (or immediately if unsupported). */
-export function speak(text, locale) {
+// Optional natural voice: when the server has a Sarvam key, audio comes from /api/tts.
+// Any failure (no key, network, quota) falls back to the browser's own voice.
+let serverVoice = false;
+let currentAudio = null;
+let speakToken = 0;
+export function useServerVoice(on) { serverVoice = Boolean(on); }
+
+function browserSpeak(text, locale) {
   return new Promise((resolve) => {
     if (!canSpeak || !text) return resolve();
     speechSynthesis.cancel();
@@ -34,7 +40,39 @@ export function speak(text, locale) {
   });
 }
 
-export const stopSpeaking = () => canSpeak && speechSynthesis.cancel();
+async function serverSpeak(text, locale, token) {
+  const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, locale }) });
+  if (!res.ok) throw new Error(`tts ${res.status}`);
+  const url = URL.createObjectURL(await res.blob());
+  if (token !== speakToken) { URL.revokeObjectURL(url); return; } // a newer speak() or stop() won
+  await new Promise((resolve, reject) => {
+    const audio = new Audio(url);
+    currentAudio = audio;
+    const done = () => { URL.revokeObjectURL(url); if (currentAudio === audio) currentAudio = null; resolve(); };
+    audio.onended = done;
+    audio.onpause = done; // stopSpeaking() pauses it
+    audio.onerror = () => { URL.revokeObjectURL(url); reject(new Error('audio playback failed')); };
+    audio.play().catch(reject);
+  });
+}
+
+/** Speak text in the given locale. Resolves when speech ends (or immediately if unsupported). */
+export async function speak(text, locale) {
+  if (!text) return;
+  stopSpeaking();
+  const token = ++speakToken;
+  if (serverVoice) {
+    try { await serverSpeak(text, locale, token); return; } catch (err) { console.warn('Natural voice unavailable, using browser voice:', err.message); }
+    if (token !== speakToken) return;
+  }
+  await browserSpeak(text, locale);
+}
+
+export function stopSpeaking() {
+  speakToken += 1; // a voice clip still downloading will not start playing
+  if (currentAudio) { const a = currentAudio; currentAudio = null; a.pause(); }
+  if (canSpeak) speechSynthesis.cancel();
+}
 
 /**
  * Listen for one utterance.

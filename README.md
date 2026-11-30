@@ -80,6 +80,7 @@ specs/            Spec Kit artifacts: spec, plan, research, data model, tasks
 | Dependency | Used for | If it gets costly or stops working |
 |------------|----------|-------------------------------------|
 | Browser Web Speech API (speech-to-text, text-to-speech) | Listening and speaking | Free in the browser. If unavailable, the app switches to typing and tap buttons. Can be replaced by a self-hosted speech model later. |
+| Sarvam AI text-to-speech (optional, `SARVAM_API_KEY`) | Natural Indian voices (Bulbul) for every question, prescription and the doctor's summary | Off without a key. If Sarvam fails, is slow (10 s) or runs out of quota, the browser voice speaks instead. Audio is cached per sentence, so repeated questions cost nothing. |
 | Built-in rule engine | Questions, understanding answers, red flags, prescription parsing | Runs locally, costs nothing, no network. |
 | Claude API (optional, `ANTHROPIC_API_KEY`) | Reading patient answers the rules can't (slang, unusual phrasing, off-topic replies) and unusual prescription dictation | Off by default. On any error, timeout or missing key, the built-in rules are used. |
 | `qrcode` npm package | QR image generation | Pure JavaScript, no service. |
@@ -104,7 +105,7 @@ engine then decides what to ask next, from the same template files.
 
 ## Configuration
 
-Copy `.env.example` to `.env` only if you want the optional AI layer. The app starts without it.
+Copy `.env.example` to `.env` only if you want the optional layers: `ANTHROPIC_API_KEY` (AI answer reading) and `SARVAM_API_KEY` (natural voices, speaker set by `SARVAM_SPEAKER`, default `shubh`). The app starts and works without either. `docker compose up` reads the same `.env`.
 
 ## Development
 

@@ -1,3 +1,4 @@
+import './env.js';
 import express from 'express';
 import path from 'node:path';
 import QRCode from 'qrcode';
@@ -9,6 +10,7 @@ import { renderProfile, spokenSummary } from './engine/profile.js';
 import { parsePrescription, renderPrescription } from './engine/prescription.js';
 import { LANGS, t, screenText } from './engine/i18n.js';
 import { aiEnabled, understandPrescription, interpretAnswer } from './ai.js';
+import { ttsEnabled, synthesize } from './tts.js';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -20,7 +22,19 @@ app.use(express.static(PUBLIC, { extensions: ['html'] }));
 const bad = (res, status, error) => res.status(status).json({ error });
 
 app.get('/api/config', (_req, res) => {
-  res.json({ ai: aiEnabled(), languages: Object.entries(LANGS).map(([code, l]) => ({ code, ...l, screen: screenText(code) })) });
+  res.json({ ai: aiEnabled(), voice: ttsEnabled() ? 'sarvam' : 'browser', languages: Object.entries(LANGS).map(([code, l]) => ({ code, ...l, screen: screenText(code) })) });
+});
+
+// ---------------------------------------------------------------- natural voice (optional)
+app.post('/api/tts', async (req, res) => {
+  if (!ttsEnabled()) return bad(res, 404, 'Voice key not set');
+  try {
+    const audio = await synthesize(req.body?.text ?? '', req.body?.locale);
+    res.type('audio/wav').set('cache-control', 'private, max-age=86400').send(audio);
+  } catch (err) {
+    console.warn('TTS failed:', err.message);
+    bad(res, 502, 'Voice service unavailable');
+  }
 });
 
 // ---------------------------------------------------------------- patient intake
@@ -149,5 +163,5 @@ app.use('/api', (_req, res) => bad(res, 404, 'Not found'));
 
 store.load();
 app.listen(PORT, () => {
-  console.log(`Sushruta running on http://localhost:${PORT} (AI ${aiEnabled() ? 'enabled' : 'key not set, using built-in engine'})`);
+  console.log(`Sushruta running on http://localhost:${PORT} (AI ${aiEnabled() ? 'enabled' : 'key not set, using built-in engine'}; voice: ${ttsEnabled() ? 'Sarvam' : 'browser'})`);
 });
