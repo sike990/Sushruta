@@ -1,3 +1,4 @@
+import './keys.js';
 import { canListen, canSpeak, listen, speak, stopSpeaking, useServerVoice } from './speech.js';
 
 const $ = (id) => document.getElementById(id);

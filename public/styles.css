@@ -214,3 +214,13 @@ table.rx tr.unsure td { background: #fff7d6; }
 .pv-rx ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.7; }
 .pv .transcript { max-height: 240px; }
 @media (max-width: 560px) { .dl-row { grid-template-columns: 1fr; gap: 2px; } .pv-complaint { font-size: 23px; } }
+
+/* Optional bring-your-own-key box on the home page */
+.keys-box { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+.keys-box summary { cursor: pointer; font-weight: 600; }
+.keys-mode { font-weight: 400; color: var(--muted); font-size: 14px; }
+.keys-note { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.keys-box form { display: grid; gap: 12px; }
+.keys-box label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.keys-box input { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.keys-actions { display: flex; gap: 10px; flex-wrap: wrap; }

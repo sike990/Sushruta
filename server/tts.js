@@ -1,4 +1,6 @@
-// Optional natural voice via Sarvam AI text-to-speech (Bulbul). Without SARVAM_API_KEY,
+import { sarvamKey } from './keys.js';
+
+// Optional natural voice via Sarvam AI text-to-speech (Bulbul). Without a Sarvam key,
 // or if Sarvam fails, the browser's built-in voice is used instead.
 const URL_TTS = 'https://api.sarvam.ai/text-to-speech';
 const MODEL = process.env.SARVAM_MODEL || 'bulbul:v3';
@@ -7,7 +9,7 @@ const LANGS = new Set(['hi-IN', 'en-IN', 'ta-IN', 'bn-IN', 'mr-IN']);
 const MAX_CHARS = 2500;
 const CACHE_LIMIT = 300;
 
-export const ttsEnabled = () => Boolean(process.env.SARVAM_API_KEY?.trim());
+export const ttsEnabled = () => Boolean(sarvamKey());
 
 // Questions repeat across patients, so cache audio by language + text.
 const cache = new Map();
@@ -22,7 +24,7 @@ export async function synthesize(text, locale) {
 
   const res = await fetch(URL_TTS, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'api-subscription-key': process.env.SARVAM_API_KEY.trim() },
+    headers: { 'content-type': 'application/json', 'api-subscription-key': sarvamKey() },
     body: JSON.stringify({ text: clean, language_code: language, model: MODEL, speaker: SPEAKER, pace: 0.95 }),
     signal: AbortSignal.timeout(10_000),
   });

@@ -107,6 +107,16 @@ engine then decides what to ask next, from the same template files.
 
 Copy `.env.example` to `.env` only if you want the optional layers: `ANTHROPIC_API_KEY` (AI answer reading) and `SARVAM_API_KEY` (natural voices, speaker set by `SARVAM_SPEAKER`, default `shubh`). The app starts and works without either. `docker compose up` reads the same `.env`.
 
+**Bring your own key (hosted demo).** The public deployment has no keys. On the home page,
+*Optional: use your own API keys* lets a visitor paste an Anthropic and/or Sarvam key. The keys
+stay in that browser (localStorage) and are sent to this app's `/api` routes in the
+`x-anthropic-key` / `x-sarvam-key` headers; the server uses them for that request only and
+never stores or logs them (`server/keys.js`). A wrong key just falls back to the rules and
+the browser voice.
+
+**Deploy on Render.** `render.yaml` is a blueprint for a free Docker web service with no keys:
+Render → New → Blueprint → this repo.
+
 ## Development
 
 Built spec-first with [GitHub Spec Kit](https://github.com/github/spec-kit): see

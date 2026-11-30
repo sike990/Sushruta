@@ -33,6 +33,37 @@
       <li>Doctor speaks the prescription; patient receives it in their language, read aloud.</li>
     </ol>
     <p class="label-line">Sushruta never diagnoses. It only collects patient-reported history. Best in Chrome.</p>
+
+    <details class="keys-box" id="keysBox">
+      <summary>Optional: use your own API keys <span id="modeLine" class="keys-mode"></span></summary>
+      <p class="keys-note">Everything works without keys: the built-in rule engine asks the questions and your browser speaks them. If you have keys, add them here for better understanding (Claude) and natural Indian voices (Sarvam). They are saved only in this browser and sent with each request; the server uses them for that request and never stores them.</p>
+      <form id="keysForm" autocomplete="off">
+        <label>Anthropic (Claude) API key
+          <input type="password" id="anthropicKey" placeholder="sk-ant-…" spellcheck="false" />
+        </label>
+        <label>Sarvam AI API key
+          <input type="password" id="sarvamKey" placeholder="Sarvam subscription key" spellcheck="false" />
+        </label>
+        <div class="keys-actions">
+          <button type="submit" class="btn">Save keys</button>
+          <button type="button" class="btn ghost" id="clearKeys">Remove keys</button>
+        </div>
+      </form>
+    </details>
   </main>
+  <script type="module">
+    import { getKey, setKey } from '/keys.js';
+    const $ = (id) => document.getElementById(id);
+    async function showMode() {
+      const cfg = await fetch('/api/config').then((r) => r.json()).catch(() => ({}));
+      $('modeLine').textContent = `· now: ${cfg.ai ? 'Claude on' : 'rule engine'}, ${cfg.voice === 'sarvam' ? 'Sarvam voice' : 'browser voice'}`;
+    }
+    $('anthropicKey').value = getKey('anthropic');
+    $('sarvamKey').value = getKey('sarvam');
+    if (getKey('anthropic') || getKey('sarvam')) $('keysBox').open = true;
+    $('keysForm').onsubmit = (e) => { e.preventDefault(); setKey('anthropic', $('anthropicKey').value); setKey('sarvam', $('sarvamKey').value); showMode(); };
+    $('clearKeys').onclick = () => { setKey('anthropic', ''); setKey('sarvam', ''); $('anthropicKey').value = ''; $('sarvamKey').value = ''; showMode(); };
+    showMode();
+  </script>
 </body>
 </html>

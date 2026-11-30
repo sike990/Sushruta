@@ -11,12 +11,14 @@ import { parsePrescription, renderPrescription } from './engine/prescription.js'
 import { LANGS, t, screenText } from './engine/i18n.js';
 import { aiEnabled, understandPrescription, interpretAnswer } from './ai.js';
 import { ttsEnabled, synthesize } from './tts.js';
+import { requestKeys } from './keys.js';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC = path.resolve('public');
 
 app.use(express.json({ limit: '100kb' }));
+app.use('/api', requestKeys);
 app.use(express.static(PUBLIC, { extensions: ['html'] }));
 
 const bad = (res, status, error) => res.status(status).json({ error });

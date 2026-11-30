@@ -1,0 +1,15 @@
+# Render blueprint for the public demo. It deliberately sets NO API keys: the hosted app
+# runs on the built-in rule engine and the browser's voice. Visitors who have their own
+# Anthropic or Sarvam key can add it on the home page ("Optional: use your own API keys");
+# it stays in their browser and is never stored on the server.
+services:
+  - type: web
+    name: sushruta
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/config
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "3000"

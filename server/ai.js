@@ -1,15 +1,21 @@
 // Optional AI layer. Only used when ANTHROPIC_API_KEY is set; every caller has a rule-based
 // path that works without it (constitution Principle II).
 import Anthropic from '@anthropic-ai/sdk';
+import { anthropicKey } from './keys.js';
 
 const MODEL = 'claude-opus-5-5';
-let client = null;
+// One client per key: the server's own key, or a visitor's key sent with the request.
+const clients = new Map();
 
-export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+export const aiEnabled = () => Boolean(anthropicKey());
 
 function getClient() {
-  if (!client) client = new Anthropic({ timeout: 20_000, maxRetries: 1 });
-  return client;
+  const apiKey = anthropicKey();
+  if (!clients.has(apiKey)) {
+    if (clients.size >= 50) clients.delete(clients.keys().next().value);
+    clients.set(apiKey, new Anthropic({ apiKey, timeout: 20_000, maxRetries: 1 }));
+  }
+  return clients.get(apiKey);
 }
 
 const ITEM_SCHEMA = {
