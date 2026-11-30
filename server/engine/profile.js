@@ -62,7 +62,7 @@ export function renderProfile(p, lang = 'en') {
   const no = Object.entries(p.related ?? {}).filter(([, v]) => v === false).map(([id]) => L(RELATED[id].label));
   return {
     label: lang === 'hi' ? 'मरीज़ द्वारा बताया गया इतिहास' : p.label,
-    chiefComplaint: (p.categories ?? [p.category]).map((c) => L(COMPLAINT_LABELS[c])).join(' + '),
+    chiefComplaint: (p.categories ?? []).map((c) => L(COMPLAINT_LABELS[c])).join(' + ') || p.complaintText || '—',
     patientWords: p.complaintText,
     duration: p.duration ? formatDuration(p.duration, lang) : (p.durationText ?? '—'),
     severity: p.severity ? (SEVERITY_LABELS[p.severity] ? L(SEVERITY_LABELS[p.severity]) : p.severity) : '—',

@@ -127,7 +127,10 @@ export function answer(state, text, confidence) {
   const deniedYesNo = (isYesNoStep(state.plan[state.idx]) && state.phase === 'ask' || state.phase === 'summary')
     && parseYesNo(clean) === 'no';
   const flags = deniedYesNo ? [] : detectRedFlags(clean);
-  if (flags.length) return urgent(state, flags);
+  if (flags.length) {
+    if (!slots.complaintText) slots.complaintText = clean; // keep the patient's own words for the doctor
+    return urgent(state, flags);
+  }
 
   // 3. Opening complaint.
   if (state.phase === 'complaint') {

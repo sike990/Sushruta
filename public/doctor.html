@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sushruta — Doctor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">स</div>
+    <h1>Sushruta <small>Doctor view</small></h1>
+  </header>
+  <div id="notice" class="notice hidden"></div>
+  <div class="doctor">
+    <aside class="sidebar">
+      <form id="lookup" class="lookup">
+        <input id="lookupId" placeholder="Patient ID, e.g. SUS-1001" maxlength="9" />
+        <button class="btn small">Open</button>
+      </form>
+      <button id="scanBtn" class="btn small ghost" style="width:100%">📷 Scan QR code</button>
+      <h3>Waiting now</h3>
+      <div id="queue"></div>
+    </aside>
+    <main class="main" id="main">
+      <div class="empty">Pick a patient from the queue, type their ID, or scan their QR code.<br />Demo patients: <b>SUS-1001</b> (Hindi) and <b>SUS-1002</b> (Tamil).</div>
+    </main>
+  </div>
+  <div id="scanner" class="scanner hidden">
+    <video id="video" playsinline muted></video>
+    <p id="scanMsg">Point the camera at the patient's QR code</p>
+    <button id="scanClose" class="btn">Close</button>
+  </div>
+  <script type="module" src="/doctor.js"></script>
+</body>
+</html>

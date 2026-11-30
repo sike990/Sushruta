@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Sushruta — Patient</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="patient">
+    <header class="topbar">
+      <div class="logo">स</div>
+      <h1>Sushruta <small id="subtitle">OPD assistant</small></h1>
+      <div class="spacer"></div>
+      <button id="restart" class="btn small ghost hidden" style="color:#fff;border-color:#fff">↺</button>
+    </header>
+    <div id="notice" class="notice hidden"></div>
+
+    <section id="langScreen" class="lang-screen">
+      <h2>अपनी भाषा चुनें · Choose your language</h2>
+      <p>Tap a language, then speak.</p>
+      <div id="langGrid" class="lang-grid"></div>
+      <div class="returning">
+        <input id="returningId" placeholder="Returning? SUS-1234" maxlength="9" />
+      </div>
+    </section>
+
+    <section id="chatScreen" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div id="chips" class="chips"></div>
+      <div id="statusLine" class="status-line"></div>
+      <div class="composer">
+        <form id="typeForm" class="hidden" style="display:flex;flex:1;gap:8px">
+          <input id="typeInput" autocomplete="off" placeholder="Type here…" />
+          <button class="btn small">➤</button>
+        </form>
+        <div id="micWrap" class="mic-wrap">
+          <button id="mic" class="mic" aria-label="Press and speak">🎤</button>
+        </div>
+        <button id="kbd" class="keyboard-toggle" aria-label="Type instead">⌨️</button>
+      </div>
+    </section>
+
+    <section id="doneScreen" class="done-screen hidden">
+      <p id="doneText"></p>
+      <div class="pid" id="pid"></div>
+      <div class="qr"><img id="qr" alt="Patient QR code" /></div>
+      <p class="waiting" id="waitingText">⏳</p>
+      <div id="rxCard" class="rx-card hidden">
+        <h3 id="rxHeading"></h3>
+        <ol id="rxList"></ol>
+        <button id="rxSpeak" class="btn">🔊</button>
+      </div>
+    </section>
+
+    <div id="alert" class="alert hidden" role="alertdialog">
+      <div class="big">🚨</div>
+      <p id="alertText"></p>
+      <button id="alertRepeat" class="btn">🔊</button>
+    </div>
+  </div>
+  <script type="module" src="/patient.js"></script>
+</body>
+</html>
