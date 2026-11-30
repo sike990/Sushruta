@@ -130,3 +130,10 @@ test('cured patient with a new problem continues the intake', () => {
   assert.equal(s.slots.category, 'stomach');
   assert.equal(r.kind, 'question');
 });
+
+test('"ठीक हो गई, और कुछ नहीं" ends as a follow-up, not a new complaint', () => {
+  const s = newState('hi');
+  answer(s, 'मुझे कुछ तकलीफ नहीं है');
+  const r = answer(s, 'मेरी तकलीफ ठीक हो गई है, और कुछ नहीं');
+  assert.equal(r.kind, 'done');
+});

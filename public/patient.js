@@ -1,14 +1,6 @@
 import { canListen, canSpeak, listen, speak, stopSpeaking } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
-const UI = {
-  hi: { speak: 'माइक दबाकर बोलिए', listening: 'सुन रहा हूँ…', thinking: '…', ready: 'जब तैयार हों, माइक दबाइए।', wait: 'डॉक्टर की पर्ची का इंतज़ार…', listen: 'सुनिए', type: 'यहाँ लिखें…' },
-  en: { speak: 'Press the mic and speak', listening: 'Listening…', thinking: '…', ready: 'Press the mic when you are ready.', wait: "Waiting for the doctor's prescription…", listen: 'Listen', type: 'Type here…' },
-  ta: { speak: 'மைக்கை அழுத்திப் பேசுங்கள்', listening: 'கேட்கிறேன்…', thinking: '…', ready: 'தயாரானதும் மைக்கை அழுத்துங்கள்.', wait: 'மருத்துவரின் சீட்டுக்காக காத்திருக்கிறது…', listen: 'கேளுங்கள்', type: 'இங்கே எழுதுங்கள்…' },
-  bn: { speak: 'মাইক চেপে বলুন', listening: 'শুনছি…', thinking: '…', ready: 'তৈরি হলে মাইক চাপুন।', wait: 'ডাক্তারের প্রেসক্রিপশনের অপেক্ষা…', listen: 'শুনুন', type: 'এখানে লিখুন…' },
-  mr: { speak: 'माइक दाबून बोला', listening: 'ऐकत आहे…', thinking: '…', ready: 'तयार झाल्यावर माइक दाबा.', wait: 'डॉक्टरांच्या चिठ्ठीची वाट पाहत आहे…', listen: 'ऐका', type: 'येथे लिहा…' },
-};
-
 const SILENCE_REPEAT_MS = 8000;
 const SILENCE_PAUSE_MS = 20000;
 
@@ -16,7 +8,10 @@ const s = {
   lang: null, locale: 'hi-IN', visitId: null, patientId: null,
   lastQuestion: '', listening: null, busy: false, silenceTimers: [], poll: null, rxLines: [],
 };
-const ui = () => UI[s.lang] ?? UI.en;
+// On-screen hints come from server/templates/<lang>.json ("screen" section) via /api/config.
+const screens = {};
+const ui = () => ({ thinking: '…', ...(screens[s.lang] ?? screens.en ?? {}) });
+const localeOf = {};
 
 // ---------------------------------------------------------------- setup
 async function init() {
@@ -27,6 +22,8 @@ async function init() {
   if (notes.length) { $('notice').textContent = notes.join(' '); $('notice').classList.remove('hidden'); }
 
   for (const l of cfg.languages) {
+    screens[l.code] = l.screen;
+    localeOf[l.code] = l.speech;
     const b = document.createElement('button');
     b.className = 'lang-btn';
     b.innerHTML = `${l.name}<small>${l.code.toUpperCase()}</small>`;
@@ -34,30 +31,64 @@ async function init() {
     $('langGrid').append(b);
   }
 
+  $('returningForm').onsubmit = onReturning;
   $('mic').onclick = onMic;
   $('kbd').onclick = () => toggleKeyboard();
   $('typeForm').onsubmit = (e) => { e.preventDefault(); const v = $('typeInput').value.trim(); if (v) { $('typeInput').value = ''; send(v); } };
-  $('restart').onclick = () => { localStorage.removeItem('sushruta.visit'); location.reload(); };
+  $('restart').onclick = () => { try { localStorage.removeItem('sushruta.visit'); } catch { /* storage blocked */ } location.href = '/patient'; };
   $('alertRepeat').onclick = () => speak($('alertText').textContent, s.locale);
   $('rxSpeak').onclick = () => speak(s.rxLines.join('. '), s.locale);
   if (!canListen) toggleKeyboard(true);
 
+  // Demo link from the doctor screen: /patient?visit=<id> opens that patient's prescription view.
+  const linked = new URLSearchParams(location.search).get('visit');
+  if (linked) {
+    const v = await fetch(`/api/visits/${encodeURIComponent(linked)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (v) {
+      Object.assign(s, { visitId: v.id, patientId: v.patientId, lang: v.lang, locale: localeOf[v.lang] ?? 'hi-IN' });
+      return showDone('');
+    }
+  }
+
   // Resume a finished intake after a refresh, so the QR code and prescription stay reachable.
-  const saved = JSON.parse(localStorage.getItem('sushruta.visit') || 'null');
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('sushruta.visit') || 'null'); } catch { saved = null; }
   if (saved?.visitId) {
     Object.assign(s, saved);
     const v = await fetch(`/api/visits/${s.visitId}`).then((r) => (r.ok ? r.json() : null));
     if (v && v.status !== 'intake') return showDone(saved.doneText ?? '');
-    localStorage.removeItem('sushruta.visit');
+    try { localStorage.removeItem('sushruta.visit'); } catch { /* storage blocked */ }
   }
 }
 
-async function start(lang, locale) {
+/** Returning patient: check the ID, greet them, and start in the language they used last time. */
+async function onReturning(e) {
+  e.preventDefault();
+  const id = $('returningId').value.trim().toUpperCase();
+  const msg = $('returningMsg');
+  msg.classList.remove('error');
+  if (!/^SUS-\d{4}$/.test(id)) {
+    msg.textContent = 'IDs look like SUS-1234. Please check and try again.';
+    msg.classList.add('error');
+    return;
+  }
+  msg.textContent = 'Checking…';
+  const res = await fetch(`/api/patients/${id}`);
+  if (!res.ok) {
+    msg.textContent = `No patient found with ${id}. Check the ID, or choose a language above to start fresh.`;
+    msg.classList.add('error');
+    return;
+  }
+  const p = await res.json();
+  msg.textContent = `Welcome back, ${p.id}${p.name ? ` (${p.name})` : ''}. Starting in ${p.langName}…`;
+  await start(p.lang, localeOf[p.lang] ?? 'hi-IN', p.id);
+}
+
+async function start(lang, locale, patientId) {
   s.lang = lang; s.locale = locale;
   document.documentElement.lang = lang;
   const body = { lang };
-  const ret = $('returningId').value.trim();
-  if (ret) body.patientId = ret;
+  if (patientId) body.patientId = patientId;
   const res = await fetch('/api/intake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
   s.visitId = res.visitId; s.patientId = res.patientId;
   $('langScreen').classList.add('hidden');
@@ -182,7 +213,7 @@ async function showUrgent(text) {
 async function finishSoon(text) {
   clearSilence();
   await speak(text, s.locale);
-  localStorage.setItem('sushruta.visit', JSON.stringify({ visitId: s.visitId, patientId: s.patientId, lang: s.lang, locale: s.locale, doneText: text }));
+  try { localStorage.setItem('sushruta.visit', JSON.stringify({ visitId: s.visitId, patientId: s.patientId, lang: s.lang, locale: s.locale, doneText: text })); } catch { /* storage blocked */ }
   showDone(text);
 }
 

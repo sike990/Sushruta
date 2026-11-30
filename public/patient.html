@@ -12,7 +12,8 @@
       <div class="logo">स</div>
       <h1>Sushruta <small id="subtitle">OPD assistant</small></h1>
       <div class="spacer"></div>
-      <button id="restart" class="btn small ghost hidden" style="color:#fff;border-color:#fff">↺</button>
+      <button id="restart" class="topbar-btn hidden" title="Start again">↺ New</button>
+      <a href="/" class="topbar-btn">⌂ Home</a>
     </header>
     <div id="notice" class="notice hidden"></div>
 
@@ -20,9 +21,14 @@
       <h2>अपनी भाषा चुनें · Choose your language</h2>
       <p>Tap a language, then speak.</p>
       <div id="langGrid" class="lang-grid"></div>
-      <div class="returning">
-        <input id="returningId" placeholder="Returning? SUS-1234" maxlength="9" />
-      </div>
+      <form id="returningForm" class="returning-box">
+        <label for="returningId">आपके पास Sushruta ID है? · Already have a Sushruta ID?</label>
+        <div class="returning">
+          <input id="returningId" placeholder="SUS-1234" maxlength="9" autocomplete="off" />
+          <button class="btn small">Continue →</button>
+        </div>
+        <p id="returningMsg" class="returning-msg" aria-live="polite"></p>
+      </form>
     </section>
 
     <section id="chatScreen" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">

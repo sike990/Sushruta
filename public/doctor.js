@@ -99,7 +99,8 @@ function render() {
 // ---------------------------------------------------------------- prescription
 function rxSection(v, t) {
   if (v.prescription?.length && !s.items.length) {
-    return `<div class="section card"><h3>${esc(t.rx)} ✓ sent to patient</h3><ol>${v.prescription.map((i) => `<li>${esc(rowText(i))}</li>`).join('')}</ol></div>`;
+    return `<div class="section card"><h3>${esc(t.rx)} ✓ sent to patient</h3><ol>${v.prescription.map((i) => `<li>${esc(rowText(i))}</li>`).join('')}</ol>
+      <a class="btn small ghost" href="/patient?visit=${encodeURIComponent(v.id)}">Open the patient's screen →</a></div>`;
   }
   return `<div class="section card"><h3>${esc(t.rx)}</h3>
     <textarea id="rxText" class="rx-text" placeholder="Press Dictate and say: Paracetamol 650, twice daily after food, five days. Next, ..."></textarea>
@@ -132,10 +133,17 @@ function wireRx(v) {
 
 async function parse() {
   const text = $('rxText').value.trim();
-  if (!text) return;
+  if (!text) { $('rxStatus').textContent = 'Dictate or type the prescription first.'; return; }
   $('rxStatus').textContent = 'Reading…';
-  const { items, source } = await json('/api/prescription/parse', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+  let items; let source;
+  try {
+    ({ items, source } = await json('/api/prescription/parse', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }));
+  } catch (err) {
+    $('rxStatus').textContent = `Could not read the prescription (${err.message}). Check the server is running and try again.`;
+    return;
+  }
   s.items = items;
+  s.confirmUnsure = false;
   $('rxStatus').textContent = items.length ? `Parsed by ${source === 'ai' ? 'AI' : 'built-in rules'}. Check yellow rows.` : 'Could not find a medicine. Try: "Paracetamol 650 twice daily after food 5 days".';
   renderTable(currentVisit(s.patient));
 }
@@ -152,7 +160,7 @@ function renderTable(v) {
     </tr>`).join('');
   $('rxTable').innerHTML = s.items.length ? `
     <table class="rx"><thead><tr><th>Medicine</th><th>Dose</th><th>Times/day</th><th>Food</th><th>Days</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="rx-actions"><button id="confirmRx" class="btn">Confirm &amp; send to patient</button></div>
+    <div class="rx-actions"><button id="addRow" class="btn small ghost">+ Add medicine</button><button id="confirmRx" class="btn">Confirm &amp; send to patient</button><span id="confirmMsg" class="label-line" style="margin:0"></span></div>
     <div id="preview"></div>` : '';
   $('rxTable').querySelectorAll('input, select').forEach((el) => {
     el.oninput = () => {
@@ -163,26 +171,43 @@ function renderTable(v) {
     };
   });
   $('rxTable').querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { s.items.splice(Number(b.dataset.del), 1); renderTable(v); }; });
+  $('addRow')?.addEventListener('click', () => {
+    s.items.push({ medicine: '', dose: '', frequency: null, sos: false, timing: 'any', days: null, known: false });
+    renderTable(v);
+  });
   $('confirmRx')?.addEventListener('click', async () => {
+    s.items = s.items.filter((i) => i.medicine.trim());
+    if (!s.items.length) { $('confirmMsg').textContent = 'Add at least one medicine.'; return; }
+    // Unknown names need a second, deliberate press (browser confirm() dialogs are blocked in some views).
     const unsure = s.items.filter((i) => !i.known).map((i) => i.medicine);
-    if (unsure.length && !confirm(`Please confirm these medicine names: ${unsure.join(', ')}`)) return;
-    const res = await json(`/api/visits/${v.id}/prescription`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: s.items }) });
+    if (unsure.length && !s.confirmUnsure) {
+      s.confirmUnsure = true;
+      $('confirmMsg').textContent = `Check the yellow name${unsure.length > 1 ? 's' : ''} (${unsure.join(', ')}), then press Confirm again.`;
+      return;
+    }
+    let res;
+    try {
+      res = await json(`/api/visits/${v.id}/prescription`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: s.items }) });
+    } catch (err) { $('confirmMsg').textContent = `Not sent: ${err.message}`; return; }
     s.items = [];
     await openPatient(s.patientId);
     const box = document.createElement('div');
     box.className = 'preview';
-    box.innerHTML = `<b>Sent. The patient sees and hears:</b><ol>${res.patientText.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>`;
+    box.innerHTML = `<b>Sent. The patient sees and hears:</b><ol>${res.patientText.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>
+      <a class="btn small" href="/patient?visit=${encodeURIComponent(v.id)}">Open the patient's screen →</a>`;
     $('main').append(box);
     box.scrollIntoView({ behavior: 'smooth' });
   });
 }
 
 // ---------------------------------------------------------------- QR scanning
+const showMain = (msg) => { if (!s.patient) $('main').innerHTML = `<div class="empty">${esc(msg)}</div>`; else alertBar(msg); };
+function alertBar(msg) { $('notice').textContent = msg; $('notice').classList.remove('hidden'); }
 async function scan() {
-  if (!('BarcodeDetector' in window)) { alert('QR scanning is not supported in this browser. Type the patient ID instead.'); return; }
+  if (!('BarcodeDetector' in window)) { showMain('QR scanning is not supported in this browser. Type the patient ID in the box instead.'); return; }
   const detector = new BarcodeDetector({ formats: ['qr_code'] });
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch { alert('Camera permission denied. Type the patient ID instead.'); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch { showMain('Camera permission was denied. Type the patient ID in the box instead.'); return; }
   $('scanner').classList.remove('hidden');
   const video = $('video');
   video.srcObject = stream;

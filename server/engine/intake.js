@@ -2,7 +2,7 @@
 // It never diagnoses: it can only ask questions from the fixed bank in server/templates/.
 import {
   detectCategories, detectRedFlags, parseYesNo, parseDuration, parseAge,
-  parseSeverity, detectConditions, isNone, isPartialYes, saysNoProblem,
+  parseSeverity, detectConditions, isNone, isPartialYes, saysNoProblem, saysNothingElse,
 } from './lexicon.js';
 import { t, options, formatDuration, PLANS, RED_FLAG_ON_YES, complaintLabel, symptomQuestion, symptomLabel, ageUnit } from './i18n.js';
 
@@ -137,7 +137,11 @@ export function answer(state, text, confidence) {
     const cats = detectCategories(clean);
     const yn = parseYesNo(clean);
     if (cats.length && !saysNoProblem(clean)) { state.phase = 'complaint'; return answer(state, clean); }
-    if (yn === 'yes') { state.phase = 'complaint'; state.rephrased = true; return { text: t('ask_new_problem', lang), kind: 'question' }; }
+    // "ठीक हो गई" contains a yes-word (ठीक) but means "nothing else", so check it first.
+    if (yn === 'yes' && !saysNoProblem(clean) && !saysNothingElse(clean)) {
+      state.phase = 'complaint'; state.rephrased = true;
+      return { text: t('ask_new_problem', lang), kind: 'question' };
+    }
     slots.category = 'followup';
     slots.categories = ['followup', ...slots.categories.filter((c) => c !== 'followup')];
     state.phase = 'done';

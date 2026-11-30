@@ -152,6 +152,10 @@ const NO_PROBLEM = ['कोई तकलीफ नहीं', 'कुछ तक�
   'बरा झालो', 'बरी झाले', 'बरा झाला', 'काही त्रास नाही', 'சரியாகிவிட்டது', 'சரியாயிடுச்சு', 'ஒன்றும் இல்லை', 'பிரச்சனை இல்லை',
   'সেরে গেছে', 'ভালো আছি', 'কোনো সমস্যা নেই'];
 
+const NOTHING_ELSE = ['और कुछ नहीं', 'aur kuch nahi', 'बस इतना', 'bas itna', 'bas', 'बस', 'nothing else', 'that is all', 'thats all',
+  'आणखी काही नाही', 'வேறு எதுவும் இல்லை', 'আর কিছু না'];
+export const saysNothingElse = (text) => hasAny(text, NOTHING_ELSE);
+
 /** The patient says they have no complaint, or that the earlier one is cured. */
 export const saysNoProblem = (text) => hasAny(text, NO_PROBLEM);
 

@@ -5,7 +5,7 @@ import * as store from './store.js';
 import { answer, greeting } from './engine/intake.js';
 import { renderProfile, spokenSummary } from './engine/profile.js';
 import { parsePrescription, renderPrescription } from './engine/prescription.js';
-import { LANGS, t } from './engine/i18n.js';
+import { LANGS, t, screenText } from './engine/i18n.js';
 import { aiEnabled, understandPrescription } from './ai.js';
 
 const app = express();
@@ -18,7 +18,7 @@ app.use(express.static(PUBLIC, { extensions: ['html'] }));
 const bad = (res, status, error) => res.status(status).json({ error });
 
 app.get('/api/config', (_req, res) => {
-  res.json({ ai: aiEnabled(), languages: Object.entries(LANGS).map(([code, l]) => ({ code, ...l })) });
+  res.json({ ai: aiEnabled(), languages: Object.entries(LANGS).map(([code, l]) => ({ code, ...l, screen: screenText(code) })) });
 });
 
 // ---------------------------------------------------------------- patient intake
