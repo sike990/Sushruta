@@ -2,7 +2,7 @@
 // It never diagnoses: it can only ask questions from the fixed bank in server/templates/.
 import {
   detectCategories, detectRedFlags, parseYesNo, parseDuration, parseAge,
-  parseSeverity, detectConditions, isNone,
+  parseSeverity, detectConditions, isNone, isPartialYes, saysNoProblem,
 } from './lexicon.js';
 import { t, options, formatDuration, PLANS, RED_FLAG_ON_YES, complaintLabel, symptomQuestion, symptomLabel, ageUnit } from './i18n.js';
 
@@ -12,7 +12,7 @@ const MAX_NOISE_RETRIES = 2;
 export function newState(lang) {
   return {
     lang,
-    phase: 'complaint', // complaint | ask | confirm | summary | correction | done | urgent
+    phase: 'complaint', // complaint | no_problem | ask | confirm | summary | correction | done | urgent
     plan: [],
     idx: 0,
     pending: null, // { slot: 'duration' | 'age', value }
@@ -20,7 +20,7 @@ export function newState(lang) {
     rephrased: false,
     slots: {
       complaintText: '', categories: [], category: null, duration: null, durationText: null,
-      severity: null, related: {}, past: null, meds: null, allergies: null, age: null,
+      severity: null, related: {}, relatedNotes: {}, past: null, meds: null, allergies: null, age: null,
       corrections: [],
     },
     redFlags: [],
@@ -132,9 +132,27 @@ export function answer(state, text, confidence) {
     return urgent(state, flags);
   }
 
+  // 3a. "No problem" / "already cured": ask once if there is anything else, else record a follow-up.
+  if (state.phase === 'no_problem') {
+    const cats = detectCategories(clean);
+    const yn = parseYesNo(clean);
+    if (cats.length && !saysNoProblem(clean)) { state.phase = 'complaint'; return answer(state, clean); }
+    if (yn === 'yes') { state.phase = 'complaint'; state.rephrased = true; return { text: t('ask_new_problem', lang), kind: 'question' }; }
+    slots.category = 'followup';
+    slots.categories = ['followup', ...slots.categories.filter((c) => c !== 'followup')];
+    state.phase = 'done';
+    return { text: t('followup_done', lang), kind: 'done' };
+  }
+
   // 3. Opening complaint.
   if (state.phase === 'complaint') {
     const cats = detectCategories(clean);
+    if (saysNoProblem(clean)) {
+      slots.complaintText = slots.complaintText ? `${slots.complaintText} / ${clean}` : clean;
+      slots.categories = cats; // remember what got better, e.g. "खांसी ठीक हो गई"
+      state.phase = 'no_problem';
+      return { text: t('no_problem', lang), kind: 'question', options: options(['yes', 'no'], lang) };
+    }
     if (!cats.length && !state.rephrased) {
       state.rephrased = true;
       return { text: t('complaint_simple', lang), kind: 'question' };
@@ -238,6 +256,7 @@ export function answer(state, text, confidence) {
       return next(state);
     }
     slots.related[id] = yn === 'yes' ? true : yn === 'no' ? false : null;
+    if (yn === 'yes' && isPartialYes(clean)) slots.relatedNotes[id] = clean; // "ज़्यादा नहीं", "कभी कभी"
     if (yn === 'yes' && RED_FLAG_ON_YES[id]) return urgent(state, [RED_FLAG_ON_YES[id]]);
     return next(state);
   }

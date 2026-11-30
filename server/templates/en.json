@@ -45,7 +45,8 @@
     "cold": "cold",
     "body": "body or joint pain",
     "skin": "skin problem",
-    "other": "health problem"
+    "other": "health problem",
+    "followup": "follow-up: earlier problem better"
   },
   "symptom_questions": {
     "fever_night": "Do you get fever in the evening or at night?",

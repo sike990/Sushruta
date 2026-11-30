@@ -84,3 +84,49 @@ test('correction in summary updates the duration', () => {
   assert.equal(r.kind, 'summary');
   assert.equal(s.slots.duration.days, 14);
 });
+
+test('partial yes, strong no, implied yes', () => {
+  assert.equal(parseYesNo('ज़्यादा नहीं निकल रहा है'), 'yes');
+  assert.equal(parseYesNo('कभी कभी आता है'), 'yes');
+  assert.equal(parseYesNo('thoda sa'), 'yes');
+  assert.equal(parseYesNo('बिल्कुल नहीं'), 'no');
+  assert.equal(parseYesNo('थोड़ा भी नहीं'), 'no');
+  assert.equal(parseYesNo('खांसी में खून आता है'), 'yes');
+  assert.equal(parseYesNo('नहीं आता'), 'no');
+  assert.equal(parseYesNo('शायद'), 'dontknow');
+  assert.equal(parseYesNo('not much'), 'yes');
+});
+
+test('"not much" blood is still a red flag', () => {
+  const s = newState('hi');
+  answer(s, 'तीन हफ्ते से खांसी है'); answer(s, 'हाँ');
+  answer(s, 'नहीं'); answer(s, 'नहीं'); // evening fever, weight loss
+  const r = answer(s, 'ज़्यादा नहीं निकल रहा है'); // blood in cough
+  assert.equal(r.kind, 'urgent');
+});
+
+test('richer durations', () => {
+  assert.equal(parseDuration('डेढ़ हफ्ते से')?.days, 11);
+  assert.equal(parseDuration('2-3 दिन से')?.value, 3);
+  assert.equal(parseDuration('do teen din se')?.value, 3);
+  assert.equal(parseDuration('परसों से')?.days, 2);
+  assert.equal(parseDuration('आज सुबह से')?.days, 1);
+});
+
+test('patient whose problem is cured is recorded as a follow-up', () => {
+  const s = newState('hi');
+  let r = answer(s, 'मेरी तकलीफ ठीक हो गई है');
+  assert.equal(r.kind, 'question');
+  assert.equal(s.phase, 'no_problem');
+  r = answer(s, 'नहीं');
+  assert.equal(r.kind, 'done');
+  assert.equal(buildProfile(s).category, 'followup');
+});
+
+test('cured patient with a new problem continues the intake', () => {
+  const s = newState('hi');
+  answer(s, 'मुझे कुछ तकलीफ नहीं है');
+  const r = answer(s, 'हाँ, पेट में दर्द है');
+  assert.equal(s.slots.category, 'stomach');
+  assert.equal(r.kind, 'question');
+});

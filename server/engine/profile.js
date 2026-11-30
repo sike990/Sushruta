@@ -14,6 +14,7 @@ const SUGGESTED = {
   body: ['Morning stiffness?', 'Which joints?', 'Occupation / lifting?'],
   skin: ['New soap or detergent?', 'Family members itching?'],
   other: ['Onset and trigger?', 'Any similar episode before?'],
+  followup: ['Which earlier problem got better? See earlier visits', 'Finished the full course of medicines?'],
 };
 
 const SEVERITY_LABELS = {
@@ -44,6 +45,7 @@ export function buildProfile(state) {
     durationText: slots.durationText,
     severity: slots.severity,
     related: slots.related,
+    relatedNotes: slots.relatedNotes ?? {},
     past: slots.past,
     meds: slots.meds,
     allergies: slots.allergies,
@@ -57,7 +59,8 @@ export function buildProfile(state) {
 
 /** Render a stored profile for display in `lang` ('en' or 'hi'). */
 export function renderProfile(p, lang = 'en') {
-  const yes = Object.entries(p.related ?? {}).filter(([, v]) => v === true).map(([id]) => symptomLabel(id, lang));
+  const yes = Object.entries(p.related ?? {}).filter(([, v]) => v === true)
+    .map(([id]) => (p.relatedNotes?.[id] ? `${symptomLabel(id, lang)} (“${p.relatedNotes[id]}”)` : symptomLabel(id, lang)));
   const no = Object.entries(p.related ?? {}).filter(([, v]) => v === false).map(([id]) => symptomLabel(id, lang));
   return {
     label: lang === 'hi' ? 'मरीज़ द्वारा बताया गया इतिहास' : p.label,
