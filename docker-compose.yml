@@ -1,0 +1,15 @@
+services:
+  sushruta:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Optional. Leave empty to use the built-in engine (no keys needed).
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    volumes:
+      - sushruta-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sushruta-data:
