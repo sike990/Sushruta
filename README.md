@@ -81,8 +81,26 @@ specs/            Spec Kit artifacts: spec, plan, research, data model, tasks
 |------------|----------|-------------------------------------|
 | Browser Web Speech API (speech-to-text, text-to-speech) | Listening and speaking | Free in the browser. If unavailable, the app switches to typing and tap buttons. Can be replaced by a self-hosted speech model later. |
 | Built-in rule engine | Questions, understanding answers, red flags, prescription parsing | Runs locally, costs nothing, no network. |
-| Claude API (optional, `ANTHROPIC_API_KEY`) | Parsing unusual prescription dictation | Off by default. On any error or missing key, the built-in rules are used. |
+| Claude API (optional, `ANTHROPIC_API_KEY`) | Reading patient answers the rules can't (slang, unusual phrasing, off-topic replies) and unusual prescription dictation | Off by default. On any error, timeout or missing key, the built-in rules are used. |
 | `qrcode` npm package | QR image generation | Pure JavaScript, no service. |
+
+## Changing what Sushruta says
+
+Every question, reply and button label is in `server/templates/<lang>.json`, one file per
+language. See [`server/templates/README.md`](server/templates/README.md) for what each key means.
+
+## The optional AI key: what it can and can't do
+
+With `ANTHROPIC_API_KEY` set, Claude reads each patient answer and fills a fixed form: is the
+answer relevant, yes/no, duration, age, severity, complaint category, danger signs. The rule
+engine then decides what to ask next, from the same template files.
+
+- The AI never writes anything the patient hears, so it cannot ask its own questions,
+  name a disease or suggest a medicine.
+- It can add a danger sign the keyword lists missed, but can never remove one.
+- Off-topic answers ("माइकल जैक्सन 3 दिन से सो रहा है") are asked again instead of being saved.
+- If the API is slow, fails or refuses, the rule-based reading is used for that turn.
+- Each answer adds roughly 1–3 seconds of waiting while the AI reads it.
 
 ## Configuration
 

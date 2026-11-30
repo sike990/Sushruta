@@ -36,6 +36,18 @@ function buildPlan(category) {
 
 const isYesNoStep = (step) => step?.startsWith('rel:');
 
+/** What kind of answer the engine is waiting for. Used by the optional AI reader. */
+export function expecting(state) {
+  if (state.phase === 'complaint') return 'complaint';
+  if (state.phase === 'no_problem' || state.phase === 'summary') return 'yesno';
+  if (state.phase === 'correction') return 'free';
+  if (state.phase === 'confirm') return state.pending?.slot === 'age' ? 'confirm_age' : 'confirm_duration';
+  const step = state.plan[state.idx];
+  if (isYesNoStep(step)) return 'yesno';
+  if (step === 'duration' || step === 'age' || step === 'severity') return step;
+  return 'free'; // past illness, medicines, allergies: kept word for word
+}
+
 function ask(state, simple = false) {
   const step = state.plan[state.idx];
   const { lang } = state;
@@ -104,7 +116,7 @@ function rephraseOrSkip(state, slot, raw) {
  * @param {string} text recognised speech (or typed / tapped text)
  * @param {number} [confidence] recogniser confidence 0..1, when available
  */
-export function answer(state, text, confidence) {
+export function answer(state, text, confidence, { extraRedFlags = [] } = {}) {
   const { lang, slots } = state;
   if (state.phase === 'done' || state.phase === 'urgent') return { text: t(state.phase === 'done' ? 'done' : 'urgent', lang), kind: state.phase };
 
@@ -126,7 +138,8 @@ export function answer(state, text, confidence) {
   // ("nahi, khoon nahi aata") repeats the symptom word but denies it, so it is not a flag.
   const deniedYesNo = (isYesNoStep(state.plan[state.idx]) && state.phase === 'ask' || state.phase === 'summary')
     && parseYesNo(clean) === 'no';
-  const flags = deniedYesNo ? [] : detectRedFlags(clean);
+  // The optional AI reader may add flags the keyword lists missed; it can never remove one.
+  const flags = deniedYesNo ? [] : [...new Set([...detectRedFlags(clean), ...extraRedFlags])];
   if (flags.length) {
     if (!slots.complaintText) slots.complaintText = clean; // keep the patient's own words for the doctor
     return urgent(state, flags);

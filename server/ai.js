@@ -63,3 +63,61 @@ export async function understandPrescription(text) {
     return null;
   }
 }
+
+// ---------------------------------------------------------------- reading patient answers
+// The model only classifies one answer into fixed fields. It writes nothing the patient
+// hears, so it cannot ask its own questions, name a disease or suggest a medicine.
+const ANSWER_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['relevant', 'red_flags', 'no_problem', 'complaint_categories', 'yes_no', 'duration_value', 'duration_unit', 'age', 'severity'],
+  properties: {
+    relevant: { type: 'boolean', description: 'false if the answer has nothing to do with the question or the patient\'s health' },
+    red_flags: { type: 'array', items: { type: 'string', enum: ['chest_pain', 'breathless', 'blood', 'fainting', 'one_side_weakness', 'suicidal'] } },
+    no_problem: { type: 'boolean', description: 'patient says they have no complaint or it is already cured' },
+    complaint_categories: { type: 'array', items: { type: 'string', enum: ['cough', 'fever', 'tooth', 'stomach', 'head', 'cold', 'body', 'skin', 'other'] } },
+    yes_no: { type: ['string', 'null'], enum: ['yes', 'no', 'dontknow', null] },
+    duration_value: { type: ['number', 'null'] },
+    duration_unit: { type: ['string', 'null'], enum: ['day', 'week', 'month', 'year', null] },
+    age: { type: ['integer', 'null'] },
+    severity: { type: ['string', 'null'], enum: ['mild', 'moderate', 'severe', null] },
+  },
+};
+
+const READER_SYSTEM = `You read ONE answer from a patient during a pre-consultation intake in an Indian hospital OPD.
+The answer comes from speech recognition, so expect Hindi, Hinglish, Tamil, Bengali or Marathi, accents and misheard words.
+Your only job is to fill the JSON fields. You never diagnose, never suggest medicine, and never write a message to the patient.
+- relevant: is this a sincere answer to the question (even partial, e.g. "थोड़ा सा")? Nonsense, jokes or unrelated talk = false.
+- yes_no: "a little", "not much", "sometimes", "ज़्यादा नहीं" mean yes. "not at all" means no.
+- red_flags: only if the patient reports one of these now. A denial ("खून नहीं आता") is not a red flag.
+- Durations: convert words like "डेढ़ हफ्ता" to numbers (1.5 week). For ranges use the larger value.
+- Leave a field null or empty when the answer does not say it.`;
+
+/**
+ * Classify a patient's answer. Returns the verdict object, or null when AI is off or fails,
+ * in which case the caller simply uses the rule-based reading.
+ */
+export async function interpretAnswer({ question, expect, answer, lang }) {
+  if (!aiEnabled() || !answer?.trim()) return null;
+  try {
+    const response = await getClient().beta.messages.create({
+      model: MODEL,
+      max_tokens: 1000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system: READER_SYSTEM,
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER_SCHEMA } },
+      messages: [{
+        role: 'user',
+        content: `Language: ${lang}\nExpected answer type: ${expect}\nQuestion asked: ${question}\nPatient's answer: ${answer}`,
+      }],
+    });
+    if (response.stop_reason === 'refusal') return null;
+    const block = response.content.find((b) => b.type === 'text');
+    return block ? JSON.parse(block.text) : null;
+  } catch (err) {
+    if (err instanceof Anthropic.APIError) console.warn(`AI read failed (${err.status}): ${err.message}`);
+    else console.warn('AI read failed:', err.message);
+    return null;
+  }
+}

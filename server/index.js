@@ -2,11 +2,13 @@ import express from 'express';
 import path from 'node:path';
 import QRCode from 'qrcode';
 import * as store from './store.js';
-import { answer, greeting } from './engine/intake.js';
+import { answer, greeting, expecting } from './engine/intake.js';
+import { canonicalAnswer } from './engine/understand.js';
+import { detectRedFlags, parseYesNo } from './engine/lexicon.js';
 import { renderProfile, spokenSummary } from './engine/profile.js';
 import { parsePrescription, renderPrescription } from './engine/prescription.js';
 import { LANGS, t, screenText } from './engine/i18n.js';
-import { aiEnabled, understandPrescription } from './ai.js';
+import { aiEnabled, understandPrescription, interpretAnswer } from './ai.js';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -33,14 +35,30 @@ app.post('/api/intake', (req, res) => {
   res.json({ patientId: patient.id, visitId: visit.id, lang, reply });
 });
 
-app.post('/api/intake/:visitId/answer', (req, res) => {
+app.post('/api/intake/:visitId/answer', async (req, res) => {
   const visit = store.getVisit(req.params.visitId);
   if (!visit) return bad(res, 404, 'Visit not found');
   const text = String(req.body?.text ?? '').slice(0, 500);
   const confidence = typeof req.body?.confidence === 'number' ? req.body.confidence : undefined;
   const now = new Date().toISOString();
   if (text.trim()) visit.transcript.push({ from: 'patient', text, at: now, confidence });
-  const reply = answer(visit.state, text, confidence);
+
+  // Optional AI reader: classifies the answer, then the rule engine decides what happens next.
+  let engineText = text;
+  let extraRedFlags = [];
+  if (aiEnabled() && text.trim()) {
+    const expect = expecting(visit.state);
+    const question = [...visit.transcript].reverse().find((m) => m.from === 'assistant')?.text ?? '';
+    const verdict = await interpretAnswer({ question, expect, answer: text, lang: visit.lang });
+    if (verdict) {
+      engineText = canonicalAnswer(expect, verdict, text);
+      extraRedFlags = verdict.red_flags ?? [];
+      // Never lose a keyword red flag because the AI rewrote the answer.
+      if (engineText !== text && parseYesNo(text) !== 'no') extraRedFlags = [...extraRedFlags, ...detectRedFlags(text)];
+      visit.transcript[visit.transcript.length - 1].aiReading = engineText === text ? undefined : engineText;
+    }
+  }
+  const reply = answer(visit.state, engineText, confidence, { extraRedFlags });
   visit.transcript.push({ from: 'assistant', text: reply.text, at: now });
   store.finalizeVisit(visit);
   store.save();
