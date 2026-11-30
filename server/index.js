@@ -80,7 +80,7 @@ function visitView(v, lang) {
     status: v.status,
     patientLang: v.lang,
     profile: v.profile ? renderProfile(v.profile, lang) : null,
-    spokenSummary: v.profile ? spokenSummary(v.profile) : null,
+    spokenSummary: v.profile ? spokenSummary(v.profile, lang) : null,
     transcript: v.transcript,
     prescription: v.prescription,
   };

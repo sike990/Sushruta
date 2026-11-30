@@ -92,7 +92,7 @@ function render() {
     </div></div>` : ''}`;
 
   $('main').querySelectorAll('.lang-toggle button').forEach((b) => { b.onclick = () => { s.lang = b.dataset.l; openPatient(s.patientId); }; });
-  $('play')?.addEventListener('click', () => speak(v.spokenSummary, 'en-IN'));
+  $('play')?.addEventListener('click', () => speak(v.spokenSummary, s.lang === 'hi' ? 'hi-IN' : 'en-IN'));
   wireRx(v);
 }
 

@@ -75,15 +75,42 @@ export function renderProfile(p, lang = 'en') {
     allergies: p.allergies ?? '—',
     age: p.age ?? '—',
     corrections: p.corrections ?? [],
-    redFlags: (p.redFlags ?? []).map((f) => RED_FLAG_LABELS[f] ?? f),
-    screening: p.screening ?? [],
+    redFlags: (p.redFlags ?? []).map((f) => RED_FLAG_LABELS[f] ?? f).map((f) => (lang === 'hi' ? HI.redFlags[f] ?? f : f)),
+    screening: (p.screening ?? []).map((f) => (lang === 'hi' ? HI.screening[f] ?? f : f)),
     suggestedQuestions: p.suggestedQuestions ?? [],
   };
 }
 
-/** Short English summary the doctor can listen to (about 30 seconds). */
-export function spokenSummary(p) {
-  const r = renderProfile(p, 'en');
+// Hindi versions of the fixed English strings, so the Hindi view and summary are fully Hindi.
+const HI = {
+  redFlags: {
+    'Chest pain': 'सीने में दर्द', 'Difficulty breathing': 'सांस में तकलीफ़', 'Bleeding / blood in cough': 'खून आना',
+    Fainting: 'बेहोशी', 'One-sided weakness': 'एक तरफ़ कमज़ोरी', 'Suicidal thoughts': 'आत्महत्या के विचार',
+  },
+  screening: {
+    'Cough for 2 weeks or more: meets the standard screening rule for a sputum test': '2 हफ्ते या ज़्यादा से खांसी: बलगम जांच का सामान्य नियम लागू होता है',
+    'Reports unexplained weight loss': 'बिना वजह वज़न कम होना बताया',
+    'Fever for 7 days or more': '7 दिन या ज़्यादा से बुखार',
+  },
+  values: { None: 'कोई नहीं', "Doesn't know": 'पता नहीं', '—': 'नहीं बताया' },
+};
+
+/** Short summary the doctor can listen to (about 30 seconds), in English or Hindi. */
+export function spokenSummary(p, lang = 'en') {
+  const r = renderProfile(p, lang);
+  if (lang === 'hi') {
+    const v = (x) => HI.values[x] ?? x;
+    const parts = [`${r.chiefComplaint}, ${r.duration} से।`];
+    if (r.symptomsPresent.length) parts.push(`साथ में: ${r.symptomsPresent.join(', ')}।`);
+    if (r.symptomsAbsent.length) parts.push(`नहीं है: ${r.symptomsAbsent.join(', ')}।`);
+    if (r.severity !== '—') parts.push(`तकलीफ़: ${r.severity}।`);
+    parts.push(`पुरानी बीमारी: ${v(p.past?.conditions?.join(', ') || p.past?.text || '—')}।`);
+    parts.push(`चल रही दवाएँ: ${v(r.medicines)}। एलर्जी: ${v(r.allergies)}।`);
+    if (r.age !== '—') parts.push(`उम्र ${r.age} साल।`);
+    if (r.redFlags.length) parts.push(`चेतावनी: ${r.redFlags.map((f) => HI.redFlags[f] ?? f).join(', ')}।`);
+    if (r.screening.length) parts.push(`${r.screening.map((f) => HI.screening[f] ?? f).join('। ')}।`);
+    return parts.join(' ');
+  }
   const parts = [`${r.chiefComplaint} for ${r.duration}.`];
   if (r.symptomsPresent.length) parts.push(`Also reports ${r.symptomsPresent.join(', ')}.`);
   if (r.symptomsAbsent.length) parts.push(`Denies ${r.symptomsAbsent.join(', ')}.`);
